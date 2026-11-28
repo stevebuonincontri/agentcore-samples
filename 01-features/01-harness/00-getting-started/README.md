@@ -137,10 +137,15 @@ agentcore deploy
 Invoke the harness:
 
 ```bash
-agentcore invoke --harness myresearchagent \
+agentcore invoke --harness MyHarness \
   --session-id "$(uuidgen)" \
   "What are three fun things to do in Seattle on a rainy day?"
 ```
+
+`--harness` takes the **harness name**, which is not always the project name. `agentcore create` names
+the harness `MyHarness` by default, so a project called `myresearchagent` still contains a harness called
+`MyHarness`. If you see `Harness '...' not found. Available: MyHarness`, use the name it lists (also shown
+by `agentcore status`). Run `agentcore deploy` first: nothing can be invoked until it is deployed.
 
 Reuse the same `--session-id` to continue the conversation in the same environment. Run `agentcore dev` to test locally before deploying. Check project status with `agentcore status`. The harness ID is stored in `agentcore/.cli/deployed-state.json` inside your project (keep that file out of git; it holds account details).
 
@@ -163,7 +168,7 @@ You only run these yourself if you copy them into your own code.
 **Track B (CLI):** from inside your project folder:
 
 ```bash
-agentcore remove harness --name myresearchagent   # add -y to skip the prompt
+agentcore remove harness --name MyHarness         # your harness name; add -y to skip the prompt
 agentcore deploy                                  # applies the deletion in AWS
 agentcore status                                  # confirm it is gone
 ```
