@@ -15,6 +15,8 @@ Extend agent capabilities with pre-built skill bundles that provide specialized 
 code templates, and domain knowledge. Demonstrates the `xlsx` skill to create professional
 Excel spreadsheets with formulas, formatting, and multiple sheets.
 
+![Agent Skills architecture](architecture.png)
+
 ## What are Agent Skills?
 
 Agent Skills are pre-built capability bundles installed on the agent's VM:
@@ -120,9 +122,27 @@ container (an `.xlsx` is a zip) before reporting a sheet count read from the fil
 container (the `node:slim` image this sample attaches in Part 1) and outbound network access.
 The script stops here deliberately — every later part depends on the skill being present.
 
+## Python Script vs. AgentCore CLI
+
+Both create the same kind of AgentCore harness. The difference is what is on its VM:
+
+| | Python script (`agent_skills.py`) | AgentCore CLI (`agentcore create/deploy/invoke`) |
+|---|---|---|
+| Container | Node.js (`node:slim`) attached | Default, no Node.js |
+| xlsx skill | Installed in Part 2, passed on every invoke | Not installed |
+| How the spreadsheet is made | The model follows the skill's instructions and runs its helper code | The model decides on its own |
+| Download of the `.xlsx` | Yes, to `/tmp` | No |
+| Cleanup | Automatic | Manual |
+
+**In short:** the skill gives the agent instructions, helper scripts and libraries for building Excel files. Without
+it, the agent relies on the model alone, so results can vary and a real `.xlsx` is not guaranteed. For this tutorial,
+use the Python script.
+
 ## AgentCore CLI
 
-Create and deploy a harness project via the CLI, then use `ExecuteCommand` to install skills in your session:
+The CLI does **not** run `agent_skills.py`, and it does not install the xlsx skill for you. It only creates and
+deploys a plain harness (no Node.js container, no skill) and sends it a prompt. Use the Python script above for the
+full skills demo. Use the CLI only to see how a harness project is created, deployed and invoked:
 
 ```bash
 npm install -g @aws/agentcore@0.30.0
@@ -132,12 +152,17 @@ agentcore --version | grep -q '^0\.' \
   || { echo "ERROR: these samples need AgentCore CLI v0. Run: npm install -g @aws/agentcore@0.30.0"; exit 1; }
 agentcore create --name myskillsagent --model-provider bedrock
 agentcore deploy
-agentcore invoke --harness myskillsagent \
+agentcore invoke --harness MyHarness \
   --session-id "$(uuidgen)" \
   "Create a 5-day Amsterdam trip budget spreadsheet with EUR/USD columns and formulas."
 ```
 
-Skills installation (`npx skills add`) happens programmatically via `invoke_agent_runtime_command` as shown in this tutorial.
+`--harness` takes the harness name, which `agentcore create` sets to `MyHarness` by default (not the project
+name). If you see `Harness '...' not found. Available: ...`, use the name it lists.
+
+Because this harness has no Node.js container and no skill installed, the agent answers from the model alone.
+In the Python script, the skill installation (`npx skills add`) is done by Part 2 through
+`invoke_agent_runtime_command`; there is no CLI equivalent in this tutorial.
 
 ## Clean Up
 
@@ -149,12 +174,20 @@ delete_harness_role()
 
 ## Running the Python Scripts
 
-```bash
-pip install -r ../../requirements.txt
-```
+**One time:** install the dependencies into the repo's virtual environment
+(`uv pip install -r ../../requirements.txt`, or `pip install -r ../../requirements.txt` if your venv has pip).
+
+**Each new terminal:** load your AWS profile and region, activate the venv, then run the script.
 
 ```bash
+cd ~/agentcore-samples/00-getting-started
+set -a; source .env; set +a            # sets AWS_PROFILE=PROD and the us-west-2 region
+cd ../01-features/01-harness/01-advanced-examples/05-agent-skills
+source ~/agentcore-samples/.venv/bin/activate
 python agent_skills.py
 ```
+
+The script prints `Account: <your account id>` first, so you can confirm it is using the right credentials.
+It creates a harness and an IAM role in that account and deletes both when it finishes.
 
 Downloaded files are saved to `/tmp/amsterdam_budget.xlsx` and `/tmp/q1_sales_report.xlsx`.
