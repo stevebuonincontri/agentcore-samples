@@ -14,6 +14,56 @@
 Attach any custom container image to a harness so the agent runs in your own environment.
 Demonstrates Node.js, Go, and Python container presets, plus cross-compilation on Go.
 
+![Custom container architecture](architecture.png)
+
+## Quick Start: what to do for a demo
+
+**Recommended: run the Python script.** It builds the whole demo for you: IAM role, harness, container, a
+prompt, a check of the VM, and cleanup. Use the CLI only if you want to see how a harness project is configured
+with a container.
+
+| Question | Answer |
+|:--|:--|
+| Which route for a demo? | **The Python script** (`custom_container.py`). |
+| Do I need the Python virtual environment? | **Yes**, for the script: the repo's `.venv` has `boto3`. |
+| Do I need the AgentCore CLI? | **No**, not for the script. If you do use the CLI, `deactivate` the venv first. |
+| Do I need to build or push a container image? | **No.** It uses a public image from `public.ecr.aws` (Node.js by default). |
+| Which AWS settings? | A profile with access, and a region (`AWS_PROFILE`, `AWS_DEFAULT_REGION`). |
+| Cleanup? | Automatic, unless you pass `--skip-cleanup`. |
+
+### Python script vs. AgentCore CLI
+
+Both can give you a harness running a custom container, but they are not the same experience:
+
+| | Python script (`custom_container.py`) | AgentCore CLI (`agentcore create/deploy/invoke`) |
+|---|---|---|
+| Creates a harness | Yes (`create_harness`) | Yes (`agentcore deploy`) |
+| Attaches the container | Yes, with `update_harness` after the harness is `READY` | Yes, if you pick **Custom Environment** in the wizard and give a container URI |
+| Prompt sent to the agent | Built in, one per language (Node, Go, Python) | You type your own with `agentcore invoke` |
+| Verifies the VM directly (`ExecuteCommand`) | Yes, Step 4 | No |
+| Follow-up demos | npm `chalk` install, or Go cross-compile | None |
+| Switch language or image | One flag: `--language go` or `--container <uri>` | Edit the config and redeploy |
+| Cleanup | Automatic | Manual: `agentcore remove harness`, then `agentcore deploy` |
+| Leaves anything behind | No, unless `--skip-cleanup` | Yes: the deployed harness stays until you remove it |
+| Runs from | Python venv | npm CLI (Node 20, v0.30.0, **no venv active**) |
+
+**Takeaway:** the script is the guided demo and removes everything itself. The CLI route is the way you would keep
+a container-based harness as a project, but it gives you no guided steps and needs manual cleanup.
+
+### What the script does
+
+The step numbers match the ones the script prints:
+
+```
+Step 0. IAM role          → creates one (or uses --role-arn)
+Step 1. Create harness    → plain harness, wait for READY
+Step 2. Attach container  → update_harness with the container image URI, wait for READY
+Step 3. Invoke agent      → the agent writes and runs code in the container
+Step 4. ExecuteCommand    → checks the VM directly (bypasses the agent)
+Step 5. Follow-up         → npm chalk (Node) or Go cross-compile
+Then    Cleanup           → delete harness and IAM role (unless --skip-cleanup)
+```
+
 ## What is a Custom Container?
 
 By default, harness runs on Amazon Linux 2023 with Python. Custom containers let you bring any Linux ARM64 image:
@@ -84,7 +134,9 @@ By default, harness runs on Amazon Linux 2023 with Python. Custom containers let
 
 ## AgentCore CLI
 
-Custom container configuration is supported via the AgentCore CLI:
+Custom container configuration is supported via the AgentCore CLI. This route does **not** run
+`custom_container.py`, so you get none of its guided steps, and you clean up yourself. Run it in a terminal where
+the Python venv is **not** active (`deactivate`), on Node 20:
 
 ```bash
 npm install -g @aws/agentcore@0.30.0
@@ -99,12 +151,18 @@ The interactive wizard lets you choose **Custom Environment** and specify a cont
 
 ```bash
 agentcore deploy
-agentcore invoke --harness mycontaineragent \
+agentcore invoke --harness MyHarness \
   --session-id "$(uuidgen)" \
   "Write a Node.js HTTP server and test it."
 ```
 
+`--harness` takes the harness name, which `agentcore create` sets to `MyHarness` by default (not the project name
+`mycontaineragent`). If you see `Harness '...' not found. Available: ...`, use the name it lists.
+
 ## Clean Up
+
+**Python script:** `custom_container.py` deletes the harness and the IAM role for you when it finishes, even if a
+step fails. The calls it makes are:
 
 ```python
 control.delete_harness(harnessId=harness_id)
@@ -112,11 +170,45 @@ from utils.iam import delete_harness_role
 delete_harness_role()
 ```
 
-## Running the Python Scripts
+**AgentCore CLI project:** run these from inside the project folder (CLI 0.30.0, Node 20, no Python venv active):
 
 ```bash
-pip install -r ../../requirements.txt
+agentcore remove harness --name MyHarness   # use your harness name; add -y to skip the prompt
+agentcore deploy                            # applies the deletion in AWS
+agentcore status                            # confirm it is gone
 ```
+
+`agentcore remove` only edits the local config. The harness is deleted from AWS when `agentcore deploy` runs.
+
+## Running the Python Scripts
+
+**Already in this folder?** You do not need to install the requirements again. They are installed once into the
+repo's `.venv`. Each new terminal needs only these steps (run from this folder):
+
+```bash
+# 1. Load your AWS profile and region (edit that .env for your account)
+set -a; source ../../../../00-getting-started/.env; set +a
+
+# 2. Start the Python virtual environment (the .venv lives at the repo root, 4 folders up)
+source ../../../../.venv/bin/activate
+
+# 3. Check it works (prints the boto3 version and your account id)
+python -c "import boto3; print(boto3.__version__, boto3.client('sts').get_caller_identity()['Account'])"
+
+# 4. Run the demo (examples below)
+python custom_container.py
+```
+
+Your prompt shows `(.venv)` once the venv is active. Type `deactivate` to leave it.
+
+**Only if step 3 says `No module named 'boto3'`** (a brand-new or recreated venv), install the requirements once.
+Use `uv pip`, not `pip`: the repo's `.venv` is created by `uv` and has no `pip` command.
+
+```bash
+uv pip install -r ../../requirements.txt
+```
+
+Options for step 4:
 
 ```bash
 # Node.js preset (default)

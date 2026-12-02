@@ -15,6 +15,66 @@ Demonstrates the full AgentCore gateway lifecycle: create a gateway with MCP pro
 add an MCP target (Exa search), wire it to a harness, and invoke the agent so it
 discovers and calls tools via the gateway.
 
+![Gateway integration architecture](architecture.png)
+
+## Quick Start: what to do for a demo
+
+**Recommended: run the Python script.** It is the only route in this folder that builds the whole demo
+(gateway, Exa target, harness, invoke) and tears it all down afterwards.
+
+| Question | Answer |
+|:--|:--|
+| Do I need an Exa API key? | **No.** The default endpoint (`https://mcp.exa.ai/mcp`) is anonymous on a shared free tier. If a tool call fails with HTTP 429, see Troubleshooting. |
+| Do I need the Python virtual environment? | **Yes**, for the script: the repo's `.venv` has `boto3`. |
+| Do I need the AgentCore CLI? | **No**, not for the script. Don't activate the venv when you use the CLI (see below). |
+| Which AWS settings? | A profile with access, and a region (`AWS_PROFILE`, `AWS_DEFAULT_REGION`). |
+| Cleanup? | Automatic, unless you pass `--skip-cleanup`. |
+
+**Already in this folder?** You do not need to install the requirements again. They are installed once into the
+repo's `.venv`. Each new terminal needs only these steps (run from this folder):
+
+```bash
+# 1. Load your AWS profile and region (edit that .env for your account)
+set -a; source ../../../../00-getting-started/.env; set +a
+
+# 2. Start the Python virtual environment (the .venv lives at the repo root, 4 folders up)
+source ../../../../.venv/bin/activate
+
+# 3. Check it works (prints your account id; no output of errors means the venv and credentials are fine)
+python -c "import boto3; print(boto3.__version__, boto3.client('sts').get_caller_identity()['Account'])"
+
+# 4. Run the demo
+python gateway_integration.py
+```
+
+Your prompt shows `(.venv)` once the venv is active. Type `deactivate` to leave it.
+
+**Only if step 3 says `No module named 'boto3'`** (a brand-new or recreated venv), install the requirements once:
+
+```bash
+uv pip install -r ../../requirements.txt
+```
+
+Use `uv pip`, not `pip`: the repo's `.venv` is created by `uv` and has no `pip` command, so `pip install` fails
+or installs into the wrong Python.
+
+### Python script vs. AgentCore CLI
+
+Both end with an AgentCore harness, but they are **not** doing the same thing:
+
+| | Python script (`gateway_integration.py`) | AgentCore CLI (`agentcore create/deploy/invoke`) |
+|---|---|---|
+| Creates a harness | Yes | Yes |
+| Creates a gateway | Yes, with MCP protocol and no inbound authorizer | Not by default. The README only mentions adding gateway tools in the wizard |
+| Adds the Exa MCP target | Yes (`exa-search`) | No |
+| Passes the gateway to the agent | Yes, in `tools` on every `invoke_harness` call | Only if you configure it yourself |
+| Result | The agent searches the web through the gateway | A plain harness that has no search tool unless you add one |
+| Cleanup | Automatic | Manual: `agentcore remove harness`, then `agentcore deploy` |
+| Runs from | Python venv | npm CLI (Node 20, v0.30.0, **no venv active**) |
+
+**Takeaway:** the script is the gateway demo. The CLI route only shows how a harness project is created and
+deployed. For a gateway demo, use the script.
+
 ## What is AgentCore gateway?
 
 AgentCore gateway is a managed proxy between your agent and external tool servers (MCP, HTTP).
@@ -118,7 +178,9 @@ credentialProviderConfigurations=[{
 
 ## AgentCore CLI
 
-Create a harness with gateway integration via the CLI:
+This route does **not** run `gateway_integration.py`, so it does not create the gateway or the Exa target for you.
+Use it only if you want to see the CLI workflow. Run it in a terminal where the Python venv is **not** active
+(`deactivate`), on Node 20:
 
 ```bash
 npm install -g @aws/agentcore@0.30.0
@@ -133,10 +195,14 @@ The interactive wizard lets you configure gateway tools under **Advanced Setting
 
 ```bash
 agentcore deploy
-agentcore invoke --harness mygwagent \
+agentcore invoke --harness MyHarness \
   --session-id "$(uuidgen)" \
   "Search the web for the top 5 things to do in Tokyo in spring."
 ```
+
+`--harness` takes the harness name, which `agentcore create` sets to `MyHarness` by default (not the project
+name `mygwagent`). If you see `Harness '...' not found. Available: ...`, use the name it lists. To remove it later:
+`agentcore remove harness --name MyHarness`, then `agentcore deploy`.
 
 ## Clean Up
 
@@ -160,9 +226,8 @@ own role is left alone.
 
 ## Running the Python Scripts
 
-```bash
-pip install -r ../../requirements.txt
-```
+The step-by-step start-up (AWS profile, virtual environment, check, run) is in **Quick Start** above. The
+requirements only need installing once, with `uv pip install -r ../../requirements.txt`.
 
 ```bash
 # Default (Exa search, Tokyo travel query)

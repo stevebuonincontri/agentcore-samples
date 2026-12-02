@@ -166,11 +166,24 @@ In the Python script, the skill installation (`npx skills add`) is done by Part 
 
 ## Clean Up
 
+**Python script:** `agent_skills.py` deletes the harness and IAM role for you when it finishes, even if a step
+fails. The calls it makes are:
+
 ```python
 control.delete_harness(harnessId=harness_id)
 from utils.iam import delete_harness_role
 delete_harness_role()
 ```
+
+**AgentCore CLI project:** run these from inside the project folder (CLI 0.30.0, Node 20, no Python venv active):
+
+```bash
+agentcore remove harness --name MyHarness   # use your harness name; add -y to skip the prompt
+agentcore deploy                            # applies the deletion in AWS
+agentcore status                            # confirm it is gone
+```
+
+`agentcore remove` only edits the local config. The harness is deleted from AWS when `agentcore deploy` runs.
 
 ## Running the Python Scripts
 
