@@ -175,11 +175,43 @@ agentcore status                            # confirm it is gone
 
 ## Running the Python Scripts
 
-The full start-up (virtual environment, AWS profile, check, run) is in **Quick Start** above. Once the environment is
-active and your AWS profile is loaded:
+Open a new terminal and run these commands in order. They work from any starting folder.
 
 ```bash
+# 1. Make sure no AgentCore CLI session or old venv is active
+deactivate 2>/dev/null
+
+# 2. Go to the repo's getting-started folder and load your AWS profile and region
+cd ~/agentcore-samples/00-getting-started
+set -a; source .env; set +a            # sets AWS_PROFILE and AWS_DEFAULT_REGION
+
+# 3. Go to this example's folder
+cd ~/agentcore-samples/01-features/01-harness/01-advanced-examples/03-execution-limits
+
+# 4. Activate the Python virtual environment
+source ~/agentcore-samples/.venv/bin/activate
+
+# 5. Check it works (prints the boto3 version and your AWS account id)
+python -c "import boto3; print(boto3.__version__, boto3.client('sts').get_caller_identity()['Account'])"
+
+# 6. Run the script
 python execution_limits.py
 ```
 
-It runs four demos in order: `maxIterations`, `timeoutSeconds`, `maxTokens`, and all three limits together.
+What you should see:
+- Your prompt starts with `(.venv)` after step 4.
+- Step 5 prints a boto3 version (1.43.32 or newer) and your account id.
+- Step 6 prints `Account: <id>`, then runs four demos in order: `maxIterations`, `timeoutSeconds`, `maxTokens`, and
+  all three limits together. Then it deletes the harness and IAM role it created.
+
+When you are done, type `deactivate` to leave the virtual environment.
+
+**If something fails:**
+
+| Message | Fix |
+|:--|:--|
+| `No module named 'boto3'` | Install the requirements once: `uv pip install -r ~/agentcore-samples/01-features/01-harness/requirements.txt` |
+| `command not found: python` | The venv is not active. Repeat step 4. |
+| `.env: No such file` | Create it: `cp ~/agentcore-samples/00-getting-started/.env.example ~/agentcore-samples/00-getting-started/.env` |
+| `InvalidClientTokenId` or credentials error | The AWS profile is not loaded. Repeat step 2, then check `echo $AWS_PROFILE`. |
+| `AccessDeniedException` for a Claude model | Enable Claude Haiku 4.5 in Amazon Bedrock model access for your region. |
