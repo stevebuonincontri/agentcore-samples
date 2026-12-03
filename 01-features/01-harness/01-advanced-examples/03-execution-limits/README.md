@@ -14,6 +14,69 @@
 Control how much work a harness agent can do per invocation using three limit parameters.
 Each limit is demonstrated with before/after comparisons showing the difference.
 
+![Execution limits architecture](architecture.png)
+
+## Quick Start: two strategies
+
+There are two ways to work with this folder. **For this tutorial, use Strategy 1.**
+
+| | **Strategy 1: Python script** (recommended) | **Strategy 2: AgentCore CLI** |
+|---|---|---|
+| Command | `python execution_limits.py` | `agentcore create`, `deploy`, `invoke` |
+| What it shows | All four demos: `maxIterations`, `timeoutSeconds`, `maxTokens` and all three together | A plain harness. **It cannot set these limits** (no per-invoke limit flags) |
+| Needs | Python virtual environment, AWS credentials | Node 20, AgentCore CLI 0.30.0, AWS credentials |
+| Cleanup | Automatic | Manual |
+
+### Strategy 1: Python script
+
+**Set up the Python virtual environment (one time, from the repo root).** Skip this if `~/agentcore-samples/.venv`
+already exists; it does on this machine.
+
+```bash
+cd ~/agentcore-samples
+uv venv --python 3.13                                  # creates .venv (uv is the repo's Python tool)
+source .venv/bin/activate                              # start the environment
+uv pip install -r 01-features/01-harness/requirements.txt   # installs boto3 and requests
+```
+
+Use `uv pip`, not `pip`: the `.venv` is created by `uv` and has no `pip` command.
+
+**Each new terminal**, from this folder (`03-execution-limits`):
+
+```bash
+# 1. Load your AWS profile and region (edit that .env for your account)
+set -a; source ../../../../00-getting-started/.env; set +a
+
+# 2. Start the virtual environment (the .venv lives at the repo root, 4 folders up)
+source ../../../../.venv/bin/activate
+
+# 3. Check it works (prints the boto3 version and your account id)
+python -c "import boto3; print(boto3.__version__, boto3.client('sts').get_caller_identity()['Account'])"
+
+# 4. Run the demo
+python execution_limits.py
+```
+
+Your prompt shows `(.venv)` once the environment is active. Type `deactivate` to leave it. The script prints
+`Account: <id>` first, creates a harness and an IAM role, runs the demos below, and deletes both when it finishes.
+
+### Strategy 2: AgentCore CLI
+
+See the **AgentCore CLI** section below. It runs outside the Python virtual environment.
+
+### Virtual environment vs. AgentCore CLI: what is different?
+
+| | Python virtual environment (Strategy 1) | AgentCore CLI (Strategy 2) |
+|---|---|---|
+| Installed with | `uv` (`uv venv`, `uv pip install`) | `npm install -g @aws/agentcore@0.30.0` |
+| Language / runtime | Python 3.13 | Node.js 20 or newer |
+| Where it lives | `~/agentcore-samples/.venv` | A global npm install |
+| Activate it | `source .venv/bin/activate` | Nothing to activate; use `nvm use 20` |
+| Leave it | `deactivate` | n/a |
+| Credentials | Same: `AWS_PROFILE` and region, from `00-getting-started/.env` | Same |
+| Talks to AWS through | `boto3` API calls | CloudFormation (`agentcore deploy`) |
+| Can they be on together? | **No.** The venv can contain a Python `agentcore` that shadows the npm one. Run `deactivate` before using the CLI. | |
+
 ## What are Execution Limits?
 
 | Parameter | What it controls |
@@ -67,7 +130,8 @@ use `maxIterations` or `timeoutSeconds`.
 
 ## AgentCore CLI
 
-Invoke a deployed harness with execution limits via the CLI:
+**Strategy 2.** This route does **not** run `execution_limits.py` and cannot demonstrate the limits (see below).
+Run it in a terminal where the Python venv is **not** active (`deactivate`), on Node 20 (`nvm use 20`):
 
 ```bash
 npm install -g @aws/agentcore@0.30.0
@@ -81,7 +145,17 @@ agentcore deploy
 
 The CLI does not expose per-invocation `maxIterations`/`timeoutSeconds`/`maxTokens` flags directly — use the boto3 SDK (this tutorial) to experiment with those limits. The CLI is best for create/deploy/invoke workflows.
 
+To invoke the deployed harness, use its harness name, which `agentcore create` sets to `MyHarness` by default (not
+the project name `mylimitedagent`):
+
+```bash
+agentcore invoke --harness MyHarness --session-id "$(uuidgen)" "Create 3 files: hello.txt, world.txt, readme.md"
+```
+
 ## Clean Up
+
+**Python script:** `execution_limits.py` deletes the harness and IAM role for you when it finishes, even if a step
+fails. The calls it makes are:
 
 ```python
 control.delete_harness(harnessId=harness_id)
@@ -89,12 +163,23 @@ from utils.iam import delete_harness_role
 delete_harness_role()
 ```
 
-## Running the Python Scripts
+**AgentCore CLI project:** run these from inside the project folder (CLI 0.30.0, Node 20, no Python venv active):
 
 ```bash
-pip install -r ../../requirements.txt
+agentcore remove harness --name MyHarness   # use your harness name; add -y to skip the prompt
+agentcore deploy                            # applies the deletion in AWS
+agentcore status                            # confirm it is gone
 ```
+
+`agentcore remove` only edits the local config. The harness is deleted from AWS when `agentcore deploy` runs.
+
+## Running the Python Scripts
+
+The full start-up (virtual environment, AWS profile, check, run) is in **Quick Start** above. Once the environment is
+active and your AWS profile is loaded:
 
 ```bash
 python execution_limits.py
 ```
+
+It runs four demos in order: `maxIterations`, `timeoutSeconds`, `maxTokens`, and all three limits together.
