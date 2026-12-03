@@ -171,22 +171,35 @@ For the full CLI reference, see the [AgentCore CLI documentation](https://github
 
 Some samples in this repository are provided as Jupyter notebooks:
 
-1. Create and activate a virtual environment (Python 3.13, see Prerequisites)
+1. Go to the repository root, then create and activate a virtual environment (Python 3.13, see Prerequisites).
+   The `.venv` folder and `requirements.txt` live at the repo root, so run these commands from there:
 
 ```bash
-uv venv --python 3.13 .venv
-source .venv/bin/activate
+cd ~/agentcore-samples                 # the repo root (adjust if you cloned it elsewhere)
+uv venv --python 3.13 .venv            # one time: creates the environment
+source .venv/bin/activate              # every new terminal: starts it
+python --version                       # should print Python 3.13.x
 ```
 
-2. Install dependencies
+   Your prompt starts with `(.venv)` while it is active.
+
+2. Install dependencies (one time, still at the repo root, with the environment active)
 
 ```bash
 uv pip install -r requirements.txt
 ```
 
+   Use `uv pip`, not `pip`: an environment created by `uv` has no `pip` command.
+
 > **Heads up:** `requirements.txt` includes `bedrock-agentcore-starter-toolkit`, which installs its own legacy `agentcore` command. While the venv is active it shadows the [AgentCore CLI](https://github.com/aws/agentcore-cli) installed with `npm install -g @aws/agentcore`. Run `deactivate` before using the CLI commands in the Quick Start, or call the CLI by its full path (`which -a agentcore` lists both).
 
-3. Export/Activate required AWS Credentials for the notebook to run
+3. Load your AWS profile and region so the notebook or script can reach AWS. The repo includes an example env file:
+
+```bash
+cp 00-getting-started/.env.example 00-getting-started/.env    # one time; then edit AWS_PROFILE and region
+set -a; source 00-getting-started/.env; set +a                # every new terminal
+aws sts get-caller-identity                                   # confirms the credentials work
+```
 
 4. Register your virtual environment as a kernel for Jupyter notebook to use
 
@@ -207,6 +220,27 @@ jupyter notebook path/to/your/notebook.ipynb
 ```
 
 **Important:** After opening the notebook in Jupyter, make sure to select the correct kernel by going to `Kernel` → `Change kernel` → select "Python (agentcore-samples)" to ensure your virtual environment packages are available.
+
+### Running a Python script instead of a notebook
+
+Many samples (for example everything under `01-features/01-harness/`) are plain `.py` scripts. The environment is the
+same one as above, but you run the script from **its own folder**, not from the repo root:
+
+```bash
+cd ~/agentcore-samples
+source .venv/bin/activate                              # 1. start the environment (from the repo root)
+set -a; source 00-getting-started/.env; set +a         # 2. load your AWS profile and region
+cd 01-features/01-harness/01-advanced-examples/03-execution-limits   # 3. go to the sample's folder
+python execution_limits.py                             # 4. run the script
+```
+
+- Check the sample's own README first: some samples need their own requirements. The harness samples need
+  `boto3` 1.43.32 or newer, so install their file once:
+  `uv pip install -r 01-features/01-harness/requirements.txt` (run from the repo root).
+- To start another sample, `cd` to its folder. The environment stays active, so you don't repeat steps 1 and 2.
+- When you are done, type `deactivate` to leave the environment.
+- **New terminal later?** Repeat steps 1 to 4. You do not reinstall anything.
+- **Using the AgentCore CLI (`agentcore ...`)?** Run `deactivate` first, as explained in the Heads up note above.
 
 ## 🔗 Related Links
 
