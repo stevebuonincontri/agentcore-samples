@@ -15,6 +15,80 @@ Connect harness agents to external MCP servers for web search, APIs, and custom 
 Covers single MCP tool, multiple tools, authenticated servers, error handling, and a
 full research assistant use case.
 
+![MCP integration architecture: a client calls the harness running in an AgentCore microVM; the harness discovers tools from remote MCP servers (Exa, Brave or custom) with tools/list, alongside its built-in code interpreter, browser, file operations and shell tools](architecture.png)
+
+## Quick Start: two strategies
+
+There are two ways to work with this folder. **For this tutorial, use Strategy 1.**
+
+| | **Strategy 1: Python script** (recommended) | **Strategy 2: AgentCore CLI** |
+|---|---|---|
+| Command | `python mcp_integration.py` | `agentcore create`, `deploy`, `invoke` |
+| What it shows | All five parts: single MCP tool, multiple tools, authentication, error handling, research assistant with a saved report | A plain harness. You add the remote MCP server yourself in the wizard; none of the scripted demos run |
+| Needs | Python virtual environment, AWS credentials | Node 20, AgentCore CLI 0.30.0, AWS credentials |
+| Uses a harness? | **Yes, one it creates itself.** | **Yes, one the CLI creates for you.** |
+| Harness name | `MCPIntegration_<8 random hex>` (new every run) | `MyHarness` (default, set by `agentcore create`) |
+| How it is created | `create_harness` via `boto3`, with a name and an IAM role only | `agentcore create` writes `app/MyHarness/harness.json`; `agentcore deploy` creates it in AWS |
+| Model | Claude Haiku 4.5 (`global.anthropic.claude-haiku-4-5-20251001-v1:0`), set on every `invoke_harness` call | Whatever `agentcore create` wrote to `harness.json` (default `global.anthropic.claude-sonnet-4-6` with `--model-provider bedrock`), not Haiku 4.5 |
+| MCP tools | Passed per invocation in the `tools` list (`remote_mcp`: Exa, plus an optional authenticated server) | Stored in `harness.json`; `tools` starts empty and you add the MCP server in the wizard |
+| IAM execution role | `HarnessExecutionRole`, created and deleted by the script | Created and managed by the CLI's CloudFormation stack |
+| Lifetime | Created at the start, deleted at the end of the run | Stays in your AWS account until you remove it |
+| Optional | `MCP_API_KEY` for Part 3 (skipped without it) | n/a |
+| Cleanup | Automatic | Manual |
+
+### Strategy 1: Python script
+
+**Set up the Python virtual environment (one time, from the repo root).** Skip this if `~/agentcore-samples/.venv`
+already exists.
+
+```bash
+cd ~/agentcore-samples
+uv venv --python 3.13                                       # creates .venv (uv is the repo's Python tool)
+source .venv/bin/activate                                   # start the environment
+uv pip install -r 01-features/01-harness/requirements.txt   # installs boto3 and requests
+```
+
+Use `uv pip`, not `pip`: the `.venv` is created by `uv` and has no `pip` command.
+
+**Each new terminal**, from this folder (`04-mcp-integration`):
+
+```bash
+# 1. Load your AWS profile and region (edit that .env for your account)
+set -a; source ../../../../00-getting-started/.env; set +a
+
+# 2. Start the virtual environment (the .venv lives at the repo root, 4 folders up)
+source ../../../../.venv/bin/activate
+
+# 3. Check it works (prints the boto3 version and your account id)
+python -c "import boto3; print(boto3.__version__, boto3.client('sts').get_caller_identity()['Account'])"
+
+# 4. (Optional) API key for the authenticated example in Part 3
+export MCP_API_KEY="your-api-key"
+
+# 5. Run the demo
+python mcp_integration.py
+```
+
+Your prompt shows `(.venv)` once the environment is active. Type `deactivate` to leave it. The script prints
+`Account: <id>` first, creates a harness and an IAM role, runs Parts 1 to 5, and deletes both when it finishes.
+
+### Strategy 2: AgentCore CLI
+
+See the **AgentCore CLI** section below. It runs outside the Python virtual environment.
+
+### Virtual environment vs. AgentCore CLI: what is different?
+
+| | Python virtual environment (Strategy 1) | AgentCore CLI (Strategy 2) |
+|---|---|---|
+| Installed with | `uv` (`uv venv`, `uv pip install`) | `npm install -g @aws/agentcore@0.30.0` |
+| Language / runtime | Python 3.13 | Node.js 20 or newer |
+| Where it lives | `~/agentcore-samples/.venv` | A global npm install |
+| Activate it | `source .venv/bin/activate` | Nothing to activate; use `nvm use 20` |
+| Leave it | `deactivate` | n/a |
+| Credentials | `AWS_PROFILE` and region, from `00-getting-started/.env` | Same |
+| Talks to AWS through | `boto3` API calls | CloudFormation (`agentcore deploy`) |
+| Can they be on together? | **No.** The venv can contain a Python `agentcore` that shadows the npm one. Run `deactivate` before using the CLI. | |
+
 ## What is MCP?
 
 The Model Context Protocol (MCP) is an open standard for AI agents to securely connect
@@ -146,7 +220,8 @@ tools=[
 
 ## AgentCore CLI
 
-Configure MCP tools for a harness via the CLI:
+**Strategy 2.** This route does **not** run `mcp_integration.py`. Run it in a terminal where the Python venv is
+**not** active (`deactivate`), on Node 20 (`nvm use 20`):
 
 ```bash
 npm install -g @aws/agentcore@0.30.0
@@ -157,16 +232,22 @@ agentcore --version | grep -q '^0\.' \
 agentcore create --name myresearchagent --model-provider bedrock
 ```
 
-The interactive wizard lets you add remote MCP servers under **Advanced Settings → Tools**. After configuring:
+The interactive wizard lets you add remote MCP servers under **Advanced Settings → Tools**. After configuring, `cd`
+into the project folder and deploy. Invoke the harness by its harness name, which `agentcore create` sets to
+`MyHarness` by default (not the project name `myresearchagent`):
 
 ```bash
+cd myresearchagent
 agentcore deploy
-agentcore invoke --harness myresearchagent \
+agentcore invoke --harness MyHarness \
   --session-id "$(uuidgen)" \
   "Search for the latest developments in quantum computing in 2024."
 ```
 
 ## Clean Up
+
+**Python script:** `mcp_integration.py` deletes the harness and IAM role for you when it finishes, even if a step
+fails. The calls it makes are:
 
 ```python
 control.delete_harness(harnessId=harness_id)
@@ -174,16 +255,59 @@ from utils.iam import delete_harness_role
 delete_harness_role()
 ```
 
+**AgentCore CLI project:** run these from inside the project folder (CLI 0.30.0, Node 20, no Python venv active):
+
+```bash
+agentcore remove harness --name MyHarness   # use your harness name; add -y to skip the prompt
+agentcore deploy                            # applies the deletion in AWS
+agentcore status                            # confirm it is gone
+```
+
+`agentcore remove` only edits the local config. The harness is deleted from AWS when `agentcore deploy` runs.
+
 ## Running the Python Scripts
 
-```bash
-pip install -r ../../requirements.txt
-```
+Open a new terminal and run these commands in order. They work from any starting folder.
 
 ```bash
-python mcp_integration.py
+# 1. Make sure no AgentCore CLI session or old venv is active
+deactivate 2>/dev/null
 
-# Set an API key for authenticated MCP examples
+# 2. Go to the repo's getting-started folder and load your AWS profile and region
+cd ~/agentcore-samples/00-getting-started
+set -a; source .env; set +a            # sets AWS_PROFILE and AWS_DEFAULT_REGION
+
+# 3. Go to this example's folder
+cd ~/agentcore-samples/01-features/01-harness/01-advanced-examples/04-mcp-integration
+
+# 4. Activate the Python virtual environment
+source ~/agentcore-samples/.venv/bin/activate
+
+# 5. Check it works (prints the boto3 version and your AWS account id)
+python -c "import boto3; print(boto3.__version__, boto3.client('sts').get_caller_identity()['Account'])"
+
+# 6. (Optional) Set an API key for the authenticated MCP example (Part 3)
 export MCP_API_KEY="your-api-key"
+
+# 7. Run the script
 python mcp_integration.py
 ```
+
+What you should see:
+- Your prompt starts with `(.venv)` after step 4.
+- Step 5 prints a boto3 version (1.43.32 or newer) and your account id.
+- Step 7 prints `Account: <id>`, then runs Parts 1 to 5 in order. Without `MCP_API_KEY`, Part 3 prints a warning and
+  is skipped. Then it deletes the harness and IAM role it created.
+
+When you are done, type `deactivate` to leave the virtual environment.
+
+**If something fails:**
+
+| Message | Fix |
+|:--|:--|
+| `No module named 'boto3'` | Install the requirements once: `uv pip install -r ~/agentcore-samples/01-features/01-harness/requirements.txt` |
+| `command not found: python` | The venv is not active. Repeat step 4. |
+| `.env: No such file` | Create it: `cp ~/agentcore-samples/00-getting-started/.env.example ~/agentcore-samples/00-getting-started/.env` |
+| `InvalidClientTokenId` or credentials error | The AWS profile is not loaded. Repeat step 2, then check `echo $AWS_PROFILE`. |
+| `AccessDeniedException` for a Claude model | Enable Claude Haiku 4.5 in Amazon Bedrock model access for your region. |
+| Part 5 says the report file was not retrieved | The model answered in prose instead of writing the file. Re-run (see Troubleshooting above). |
