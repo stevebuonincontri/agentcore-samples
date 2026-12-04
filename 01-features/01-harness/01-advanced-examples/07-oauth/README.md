@@ -74,41 +74,67 @@ There are two ways to work with this folder. **For this demo, use Strategy 1.**
 | Needs | Python venv, AWS credentials, `HARNESS_USER_NAME` / `HARNESS_USER_PASS` | Node 20, AgentCore CLI 0.30.0, AWS credentials |
 | Cleanup | Automatic (unless `--skip-cleanup`) | Manual |
 
-### Strategy 1: Python script (virtual environment ON)
+### Where everything lives
 
-**Set up the Python virtual environment (one time, from the repo root).** Skip this if `~/agentcore-samples/.venv`
-already exists.
+Two folders matter. Every command below says which one to be in.
+
+| Name | Path | Used for |
+|:--|:--|:--|
+| **Repo root** | `~/agentcore-samples` | The `.venv`, the `.env` loader folder (`00-getting-started`) |
+| **This sample folder** | `~/agentcore-samples/01-features/01-harness/01-advanced-examples/07-oauth` | Running `oauth_gateway.py` and the CLI route |
+
+If you do not have the repo yet: `git clone https://github.com/awslabs/agentcore-samples.git ~/agentcore-samples`
+(or clone your fork). To get back here from anywhere, run:
 
 ```bash
-cd ~/agentcore-samples
+cd ~/agentcore-samples/01-features/01-harness/01-advanced-examples/07-oauth
+```
+
+### Strategy 1: Python script (virtual environment ON)
+
+**A. One-time setup: create the Python virtual environment (from the repo root).** Skip this if
+`~/agentcore-samples/.venv` already exists.
+
+```bash
+cd ~/agentcore-samples                                      # go to the repo root
 uv venv --python 3.13                                       # creates .venv (uv is the repo's Python tool)
 source .venv/bin/activate                                   # start the environment
 uv pip install -r 01-features/01-harness/requirements.txt   # installs boto3 and requests
+cd ~/agentcore-samples/01-features/01-harness/01-advanced-examples/07-oauth   # go back to this sample folder
 ```
 
 Use `uv pip`, not `pip`: the `.venv` is created by `uv` and has no `pip` command.
 
-**Each new terminal**, from this folder (`07-oauth`):
+**B. Every new terminal**, run these in order:
 
 ```bash
-# 1. Load your AWS profile and region (edit that .env for your account)
+# 1. Make sure no AgentCore CLI session is mixed in, then go to this sample folder
+deactivate 2>/dev/null
+cd ~/agentcore-samples/01-features/01-harness/01-advanced-examples/07-oauth
+
+# 2. Load your AWS profile and region (edit that .env for your account)
 set -a; source ../../../../00-getting-started/.env; set +a
 
-# 2. Start the virtual environment (the .venv lives at the repo root, 4 folders up)
+# 3. Start the virtual environment (the .venv lives at the repo root, 4 folders up)
 source ../../../../.venv/bin/activate
 
-# 3. Check it works (prints the boto3 version and your account id)
+# 4. Show which AWS profile and region are set
+echo "Profile: $AWS_PROFILE   Region: $AWS_DEFAULT_REGION"
+
+# 5. Check it works (prints the boto3 version and your account id)
 python -c "import boto3; print(boto3.__version__, boto3.client('sts').get_caller_identity()['Account'])"
 
-# 4. Choose a test user for the demo (any name; the password needs at least 8 characters)
+# 6. Choose a test user for the demo (any name; the password needs at least 8 characters)
 export HARNESS_USER_NAME="testuser"
 export HARNESS_USER_PASS="TestPassword123!"
 
-# 5. Run the demo
+# 7. Run the demo
 python oauth_gateway.py
 ```
 
-Your prompt shows `(.venv)` once the environment is active. Type `deactivate` to leave it.
+Step 4 should print your profile name and your region (for example `Profile: PROD   Region: us-west-2`). If either is
+blank, redo step 2 before going on. Step 5 should print a boto3 version (1.43.32 or
+newer) and the same account id. Your prompt shows `(.venv)` once the environment is active. When you are done, type `deactivate` to leave it.
 
 What you should see: `Region: ... Account: ...`, then `Step 1a` to `1f` (build the pools, provider, Lambda, gateway
 and role), `Step 2` (harness created, waits for `READY`), `Step 3` (a bearer token), `Step 4` (the agent's answer about
@@ -227,9 +253,21 @@ The script now raises on those frames instead.
 
 ## AgentCore CLI
 
-**Strategy 2.** This route does **not** run `oauth_gateway.py`. Run it in a terminal where the Python venv is **not**
-active (`deactivate`), on Node 20 (`nvm use 20`). The CLI supports both inbound JWT auth and outbound OAuth2
-credential providers:
+**Strategy 2.** This route does **not** run `oauth_gateway.py` and does not build the Cognito pools, gateway or Lambda
+for you. It gives you a plain harness, and you configure auth in the wizard. To see the full OAuth and JWT chain work,
+use Strategy 1. The CLI route needs the Python venv **off** and Node 20 **on**.
+
+**Step 1: get a clean terminal on Node 20 and load your AWS profile.**
+
+```bash
+deactivate 2>/dev/null                        # turn the Python venv off
+nvm use 20                                    # the CLI needs Node 20 or newer (it fails on older Node)
+cd ~/agentcore-samples/01-features/01-harness/01-advanced-examples/07-oauth
+set -a; source ../../../../00-getting-started/.env; set +a
+echo "Profile: $AWS_PROFILE   Region: $AWS_DEFAULT_REGION"   # shows which profile and region are set
+```
+
+**Step 2: install and check the CLI** (one time).
 
 ```bash
 npm install -g @aws/agentcore@0.30.0
@@ -237,18 +275,38 @@ node -e 'process.exit(+process.versions.node.split(".")[0] >= 20 ? 0 : 1)' \
   || { echo "ERROR: Node.js 20+ required by the AgentCore CLI (found $(node -v))"; exit 1; }
 agentcore --version | grep -q '^0\.' \
   || { echo "ERROR: these samples need AgentCore CLI v0. Run: npm install -g @aws/agentcore@0.30.0"; exit 1; }
+```
+
+**Step 3: create the project.** This makes a new folder, `myauthagent`, inside the folder you are in.
+
+```bash
 agentcore create --name myauthagent --model-provider bedrock
 ```
 
-In the interactive wizard, configure **Advanced Settings → Auth** to set up inbound JWT (CUSTOM_JWT) and outbound OAuth2 credential providers. After setup:
+In the interactive wizard, configure **Advanced Settings → Auth** to set up inbound JWT (`CUSTOM_JWT`) and outbound
+OAuth2 credential providers.
+
+**Step 4: go into the project and deploy.** Every `agentcore` command after `create` runs inside the project folder.
 
 ```bash
 cd myauthagent
 agentcore deploy
 ```
 
-The harness is named `MyHarness` by default (not the project name `myauthagent`), so invoke it with
-`agentcore invoke --harness MyHarness ...`. For invoking a JWT-protected harness, the CLI will handle bearer token acquisition if your identity provider is configured. For programmatic control (as in this tutorial), use the boto3 SDK directly with a pre-fetched bearer token.
+**Step 5: invoke it.** The harness is named `MyHarness` by default (not the project name `myauthagent`):
+
+```bash
+agentcore invoke --harness MyHarness --session-id "$(uuidgen)" "Look up order ORD-001 and tell me its status."
+```
+
+A harness protected by `CUSTOM_JWT` rejects callers that have no bearer token. To send a bearer token and watch the
+whole chain, use Strategy 1, which gets the token from Cognito and calls the harness over HTTPS.
+
+**Step 6: come back to the sample folder** when you are done (or before switching to Strategy 1):
+
+```bash
+cd ~/agentcore-samples/01-features/01-harness/01-advanced-examples/07-oauth
+```
 
 ## Clean Up
 
@@ -261,12 +319,14 @@ python -c 'import boto3; from utils.setup_helpers import cleanup_all; cleanup_al
 
 `cleanup_all` deletes in reverse order: harness, gateway, Lambda, IAM roles, credential provider, both Cognito pools.
 
-**AgentCore CLI project:** from inside the project folder (CLI 0.30.0, Node 20, no Python venv active):
+**AgentCore CLI project:** go into the project folder first (CLI 0.30.0, Node 20, no Python venv active):
 
 ```bash
+cd ~/agentcore-samples/01-features/01-harness/01-advanced-examples/07-oauth/myauthagent
 agentcore remove harness --name MyHarness   # use your harness name; add -y to skip the prompt
 agentcore deploy                            # applies the deletion in AWS
 agentcore status                            # confirm it is gone
+cd ~/agentcore-samples/01-features/01-harness/01-advanced-examples/07-oauth   # go back to this sample folder
 ```
 
 ## Running the Python Scripts
@@ -287,14 +347,17 @@ cd ~/agentcore-samples/01-features/01-harness/01-advanced-examples/07-oauth
 # 4. Activate the Python virtual environment (it stays ON for this demo)
 source ~/agentcore-samples/.venv/bin/activate
 
-# 5. Check it works (prints the boto3 version and your AWS account id)
+# 5. Show which AWS profile and region are set
+echo "Profile: $AWS_PROFILE   Region: $AWS_DEFAULT_REGION"
+
+# 6. Check it works (prints the boto3 version and your AWS account id)
 python -c "import boto3; print(boto3.__version__, boto3.client('sts').get_caller_identity()['Account'])"
 
-# 6. Choose the Cognito test user (any name; password at least 8 characters)
+# 7. Choose the Cognito test user (any name; password at least 8 characters)
 export HARNESS_USER_NAME="testuser"
 export HARNESS_USER_PASS="TestPassword123!"
 
-# 7. Run the demo (add --skip-cleanup to keep the resources)
+# 8. Run the demo (add --skip-cleanup to keep the resources)
 python oauth_gateway.py
 ```
 
@@ -306,9 +369,9 @@ calls the harness invoke endpoint over HTTPS directly, because boto3 does not su
 | Message | Fix |
 |:--|:--|
 | `No module named 'boto3'` or `'requests'` | Install the requirements once: `uv pip install -r ~/agentcore-samples/01-features/01-harness/requirements.txt` |
-| `command not found: python` | The venv is not active. Repeat step 4. |
+| `command not found: python` | The venv is not active. Repeat step 4 of this list. |
 | `.env: No such file` | Create it: `cp ~/agentcore-samples/00-getting-started/.env.example ~/agentcore-samples/00-getting-started/.env` |
-| `Set HARNESS_USER_NAME and HARNESS_USER_PASS` | Run step 6 in the same terminal. |
-| `InvalidClientTokenId` or credentials error | The AWS profile is not loaded. Repeat step 2, then check `echo $AWS_PROFILE`. |
+| `Set HARNESS_USER_NAME and HARNESS_USER_PASS` | Run step 7 in the same terminal. |
+| `InvalidClientTokenId` or credentials error | The AWS profile is not loaded. Repeat step 2, then run the profile and region step (step 5) and check what it prints. |
 | `AccessDeniedException` on `cognito-idp:ListUserPools` | Your identity lacks permissions. See Required IAM Permissions above. |
 | Wrong region used | The script uses `AWS_DEFAULT_REGION` and falls back to `us-east-1`. Repeat step 2 and check `echo $AWS_DEFAULT_REGION`. |
