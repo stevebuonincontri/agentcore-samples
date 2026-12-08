@@ -18,6 +18,54 @@ service runs it in an isolated microVM. Gemini is a non-Bedrock provider, so its
 API key lives in **AgentCore Identity** (token vault) and the harness references
 it by ARN — the key never sits in the harness config.
 
+## Quick Start: what to do for a demo
+
+**This folder has one route: the AgentCore CLI.** There is no Python script here, so you do **not** use the Python
+virtual environment. The simplest way to run it is `./demo.sh`, which does the whole flow for you.
+
+| Question | Answer |
+|:--|:--|
+| Do I need a Gemini API key? | **Yes.** Get one from Google AI Studio. The harness cannot run without it. |
+| Where does the key go? | `export GEMINI_API_KEY="..."`, or a `demo.env` file next to `demo.sh` (it is gitignored). `demo.sh` also prompts for it. |
+| Do I need the Python virtual environment? | **No.** Run `deactivate` first if it is active: its legacy `agentcore` command would shadow the npm CLI. |
+| Which Node and CLI? | Node 20 (`nvm use 20`) and AgentCore CLI **0.30.0**. |
+| Which AWS settings? | A profile with access and a harness preview region (`us-west-2` works): `AWS_PROFILE`, `AWS_DEFAULT_REGION`. |
+| Cleanup? | **Manual.** Resources are left running until you remove them (see Clean up). |
+
+**Commands, in order** (they work from any starting folder):
+
+```bash
+# 1. Leave the Python venv if it is active, and use Node 20
+deactivate 2>/dev/null
+nvm use 20
+
+# 2. Load your AWS profile and region
+cd ~/agentcore-samples/00-getting-started
+set -a; source .env; set +a            # sets AWS_PROFILE and AWS_DEFAULT_REGION
+
+# 3. Check the CLI version (must print 0.30.0)
+agentcore --version
+
+# 4. Set your Gemini API key (do not commit it)
+export GEMINI_API_KEY="<your-key>"
+
+# 5. Go to this folder and run the guided demo
+cd ~/agentcore-samples/01-features/01-harness/01-advanced-examples/08-gemini-model-provider
+./demo.sh
+```
+
+Or skip step 5's `./demo.sh` and type the manual **Steps** below yourself.
+
+### `demo.sh` vs. the manual steps
+
+| | `./demo.sh` | Manual steps (below) |
+|---|---|---|
+| Runs the whole flow | Yes, in one command | You type each command |
+| Names | Unique, timestamp-suffixed, so you can re-run | The names you choose |
+| Account id | Masked as `<ACCOUNT>` in the output | Shown as is |
+| Pauses between steps | `STEP_PAUSE=2 ./demo.sh` | n/a |
+| Cleanup | Resources are left running; it prints the cleanup commands | You run the cleanup commands |
+
 ## Prerequisites
 
 - **Node.js 20+** and the CLI:
@@ -32,7 +80,8 @@ it by ARN — the key never sits in the harness config.
 - **AWS credentials** for a harness preview region: `us-east-1`, `us-west-2`,
   `ap-southeast-2`, or `eu-central-1`.
   ```bash
-  export AWS_DEFAULT_REGION=us-west-2
+  set -a; source ~/agentcore-samples/00-getting-started/.env; set +a   # AWS_PROFILE + AWS_DEFAULT_REGION=us-west-2
+  # or just: export AWS_DEFAULT_REGION=us-west-2
   ```
 - A **Google Gemini API key** (Google AI Studio):
   ```bash
@@ -101,6 +150,9 @@ agentcore invoke \
 Expected reply: *"I am a large language model, trained by Google."* — confirming
 the harness routes to Gemini. Reuse the same `--session-id` to continue a
 conversation in the same microVM.
+
+`--harness` takes the harness name you gave `add harness` (`gemini_harness` here), not the project name
+(`geminiharness`). If you see `Harness '...' not found. Available: ...`, use the name it lists.
 
 Check resources any time:
 
