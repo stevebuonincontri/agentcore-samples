@@ -22,6 +22,62 @@ uses `--model-provider bedrock` — auth is handled by the harness execution rol
 > (OpenAI's own API, key-based), but for the NY Summit samples all non-Gemini
 > models run through Bedrock.
 
+## Quick Start: what to do for a demo
+
+**This folder has one route: the AgentCore CLI.** There is no Python script here, so you do **not** use the Python
+virtual environment. The simplest way to run it is `./demo.sh`, which does the whole flow for you.
+
+| Question | Answer |
+|:--|:--|
+| Do I need an OpenAI API key? | **No.** The `bedrock` provider uses the harness execution role (IAM). You only need Bedrock model access for GPT-OSS in your account. |
+| Do I need the Python virtual environment? | **No.** Run `deactivate` first if it is active: its legacy `agentcore` command would shadow the npm CLI. |
+| Which Node and CLI? | Node 20 (`nvm use 20`) and AgentCore CLI **0.30.0**. |
+| Which AWS settings? | A profile with access and a harness preview region (`us-west-2` works): `AWS_PROFILE`, `AWS_DEFAULT_REGION`. |
+| Cleanup? | **Manual.** Resources are left running until you remove them (see Clean up). |
+
+**Commands, in order** (they work from any starting folder):
+
+```bash
+# 1. Leave the Python venv if it is active, and use Node 20
+deactivate 2>/dev/null
+nvm use 20
+
+# 2. Load your AWS profile and region
+cd ~/agentcore-samples/00-getting-started
+set -a; source .env; set +a            # sets AWS_PROFILE and AWS_DEFAULT_REGION
+echo "AWS profile: $AWS_PROFILE   Region: $AWS_DEFAULT_REGION"   # should print your profile and us-west-2
+aws sts get-caller-identity --query Account --output text       # confirms the credentials work (prints your account id)
+
+# 3. Check the CLI version (must print 0.30.0)
+agentcore --version
+
+# 4. Go to this folder and run the guided demo
+cd ~/agentcore-samples/01-features/01-harness/01-advanced-examples/09-openai-model-provider
+./demo.sh
+```
+
+Or skip step 4's `./demo.sh` and type the manual **Steps** below yourself.
+
+### What is happening
+
+Everything runs on **AWS**. Unlike the Gemini sample, no external cloud is involved:
+
+1. **You** run `./demo.sh` (or `agentcore deploy` and `agentcore invoke`). The CLI creates the harness in your AWS account and sends it your prompt.
+2. The harness runs in an isolated microVM and calls the GPT-OSS model through **Amazon Bedrock**, authenticated by its **execution role** (`bedrock:InvokeModel*`). There is no API key and no credential resource.
+3. The model replies, the harness may run tools (shell, files) in its microVM and ask the model again, then returns the final answer to you.
+
+One bill results: **AWS** charges for the harness, its VM and the Bedrock tokens.
+
+### `demo.sh` vs. the manual steps
+
+| | `./demo.sh` | Manual steps (below) |
+|---|---|---|
+| Runs the whole flow | Yes, in one command | You type each command |
+| Names | Unique, timestamp-suffixed, so you can re-run | The names you choose |
+| Account id | Masked as `<ACCOUNT>` in the output | Shown as is |
+| Pauses between steps | `STEP_PAUSE=2 ./demo.sh` | n/a |
+| Cleanup | Resources are left running; it prints the cleanup commands | You run the cleanup commands |
+
 ## Prerequisites
 
 - **Node.js 20+** and the CLI:
@@ -36,7 +92,8 @@ uses `--model-provider bedrock` — auth is handled by the harness execution rol
 - **AWS credentials** for a harness preview region: `us-east-1`, `us-west-2`,
   `ap-southeast-2`, or `eu-central-1`.
   ```bash
-  export AWS_DEFAULT_REGION=us-west-2
+  set -a; source ~/agentcore-samples/00-getting-started/.env; set +a   # AWS_PROFILE + AWS_DEFAULT_REGION=us-west-2
+  # or just: export AWS_DEFAULT_REGION=us-west-2
   ```
 - **Bedrock model access** enabled for the OpenAI GPT-OSS models in your account.
   Check what's available:
@@ -95,11 +152,23 @@ Verified reply: *"I'm ChatGPT, a large language model … OpenAI's GPT-4
 architecture."* — confirming the harness routes to the OpenAI model. Reuse the
 same `--session-id` to continue in the same microVM.
 
+`--harness` takes the harness name you gave `add harness` (`openai_gptoss` here), not the project name
+(`openaiharness`). If you see `Harness '...' not found. Available: ...`, use the name it lists.
+
 Check resources any time:
 
 ```bash
 agentcore status
 ```
+
+## Troubleshooting
+
+- **Access denied / model not found on invoke**: Bedrock model access for GPT-OSS is not enabled in your account
+  or region. Check with `aws bedrock list-foundation-models --by-provider openai --region us-west-2`
+  and enable access in the Bedrock console.
+- **`Harness '...' not found`**: pass the harness name (`openai_gptoss`), not the project name.
+- **Wrong `agentcore` runs**: if `agentcore --version` doesn't print `0.30.0`, run `deactivate` (the Python venv's
+  legacy CLI shadows the npm one) and `nvm use 20`.
 
 ## Clean up
 
@@ -118,6 +187,7 @@ end to end. To run it yourself:
 
 ```bash
 ./demo.sh                                     # no API key needed (bedrock provider)
+STEP_PAUSE=2 ./demo.sh                        # slower, for recording
 MODEL_ID=openai.gpt-oss-120b-1:0 ./demo.sh    # larger model
 ```
 
