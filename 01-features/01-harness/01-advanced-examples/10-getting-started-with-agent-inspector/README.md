@@ -83,6 +83,46 @@ agentcore CLI
 Both views read the same CloudWatch spans. The Agent Inspector is the local one this sample
 opens; the GenAI Observability console is the same data in the AWS console.
 
+## Set up your environment (profile, region, account)
+
+Do this in **every new terminal**, before `./demo.sh` or the manual walkthrough. Environment variables do not carry
+over from one terminal to the next, and the AgentCore CLI and `aws` read them to decide which account and region to use.
+
+**Option A: load them from the project's `.env` file** (recommended). It holds `AWS_PROFILE`, `AWS_REGION` and
+`AWS_DEFAULT_REGION`, no secrets (credentials stay in `~/.aws/credentials`). The file is gitignored; if you don't have
+it, copy `00-getting-started/.env.example` to `00-getting-started/.env` and fill it in.
+
+```bash
+deactivate 2>/dev/null       # leave the Python venv if active: its legacy `agentcore` would shadow the npm CLI
+nvm use 20                   # the AgentCore CLI needs Node 20+
+set -a; source ~/agentcore-samples/00-getting-started/.env; set +a
+```
+
+**Option B: set them by hand** (use your own profile name):
+
+```bash
+export AWS_PROFILE=<your-profile>
+export AWS_REGION=us-east-1
+export AWS_DEFAULT_REGION=us-east-1
+```
+
+**Then show what is set** and confirm the credentials work:
+
+```bash
+echo "Profile: $AWS_PROFILE"
+echo "Region:  $AWS_REGION"
+export AWS_ACCOUNT_ID="$(aws sts get-caller-identity --query Account --output text)"
+echo "Account: $AWS_ACCOUNT_ID"
+agentcore --version          # should print 0.30.0
+```
+
+You should see your profile name, a harness preview region (`us-east-1`, `us-west-2`, `ap-southeast-2` or
+`eu-central-1`) and a 12-digit account id. If the account line prints an error, your credentials or SSO session are not
+valid (run `aws sso login --profile "$AWS_PROFILE"` if you use SSO).
+
+`demo.sh` reads `AWS_REGION` and defaults to `us-east-1` if it is not set. It finds your account id by itself, so
+`AWS_ACCOUNT_ID` is only needed for the manual walkthrough below.
+
 ## Prerequisites
 
 - **AgentCore CLI:** `npm install -g @aws/agentcore@0.30.0`
@@ -95,7 +135,11 @@ opens; the GenAI Observability console is the same data in the AWS console.
 
 ## Run
 
+First [set up your environment](#set-up-your-environment-profile-region-account), then run from this folder:
+
 ```bash
+cd ~/agentcore-samples/01-features/01-harness/01-advanced-examples/10-getting-started-with-agent-inspector
+
 # default region us-east-1; override with AWS_REGION
 ./demo.sh
 
@@ -120,6 +164,10 @@ Steps 1-5, the scripted deploy (account ID masked as `<ACCOUNT>`):
 > Step 6 is interactive: it opens the Agent Inspector and stays running. That is expected — it
 > is the UI you explore. `--skip-deploy` is used because step 3 already deployed (otherwise
 > `agentcore dev` would deploy again).
+
+> **Where is the project?** `demo.sh` creates it in this folder, in a hidden, git-ignored directory named
+> `.demo-workspace-<project>` (for example `.demo-workspace-acdemo1a2b3c`). Show it with `ls -a`. The script also
+> writes `.demo-state`, so `./cleanup.sh` knows exactly what to remove.
 
 > **Account safety:** your AWS account ID is detected at runtime and used only to generate a
 > git-ignored `aws-targets.json`. All printed output is masked — the account ID becomes
@@ -178,10 +226,12 @@ aws logs filter-log-events --log-group-name aws/spans \
 
 ## Manual CLI walkthrough
 
-The same flow without `demo.sh`, one command at a time. Replace `<ACCOUNT>` and pick a region.
+The same flow without `demo.sh`, one command at a time. Run it from a scratch folder outside the repo (the project is
+created in the current folder), after [setting up your environment](#set-up-your-environment-profile-region-account) so
+`AWS_REGION` and `AWS_ACCOUNT_ID` are set.
 
 ```bash
-export AWS_REGION=us-east-1
+echo "Profile: $AWS_PROFILE  Region: $AWS_REGION  Account: $AWS_ACCOUNT_ID"
 
 # 1. Empty project (no code-based agent), then add a harness
 agentcore create --project-name acdemo --no-agent
@@ -189,7 +239,7 @@ cd acdemo
 
 # 2. Tell the CLI where to deploy (account detected from your credentials)
 cat > agentcore/aws-targets.json <<JSON
-[ { "name": "default", "account": "<ACCOUNT>", "region": "us-east-1" } ]
+[ { "name": "default", "account": "$AWS_ACCOUNT_ID", "region": "$AWS_REGION" } ]
 JSON
 
 # 3. Add the harness (Claude Sonnet 4.6, long-term memory auto-created)
