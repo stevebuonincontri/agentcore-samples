@@ -78,6 +78,42 @@ One bill results: **AWS** charges for the harness, its VM and the Bedrock tokens
 | Pauses between steps | `STEP_PAUSE=2 ./demo.sh` | n/a |
 | Cleanup | Resources are left running; it prints the cleanup commands | You run the cleanup commands |
 
+## Set up your environment (profile, region, account)
+
+Do this in **every new terminal**, before `./demo.sh` or the manual steps. Environment variables do not carry over
+from one terminal to the next, and the AgentCore CLI and `aws` read them to decide which account and region to use.
+
+**Option A: load them from the project's `.env` file** (recommended). It holds `AWS_PROFILE`, `AWS_REGION` and
+`AWS_DEFAULT_REGION`, no secrets (credentials stay in `~/.aws/credentials`). The file is gitignored; if you don't have
+it, copy `00-getting-started/.env.example` to `00-getting-started/.env` and fill it in.
+
+```bash
+set -a; source ~/agentcore-samples/00-getting-started/.env; set +a
+```
+
+**Option B: set them by hand** (use your own profile name):
+
+```bash
+export AWS_PROFILE=<your-profile>
+export AWS_REGION=us-west-2
+export AWS_DEFAULT_REGION=us-west-2
+```
+
+**Then show what is set** and confirm the credentials work:
+
+```bash
+echo "Profile: $AWS_PROFILE"
+echo "Region:  $AWS_DEFAULT_REGION"
+export AWS_ACCOUNT_ID="$(aws sts get-caller-identity --query Account --output text)"
+echo "Account: $AWS_ACCOUNT_ID"
+```
+
+You should see your profile name, `us-west-2` (or another harness preview region: `us-east-1`, `ap-southeast-2`,
+`eu-central-1`) and a 12-digit account id. If the account line prints an error, your credentials or SSO session are not
+valid (run `aws sso login --profile "$AWS_PROFILE"` if you use SSO) and the CLI will fail the same way.
+
+`AWS_ACCOUNT_ID` is handy for step 3 below, where `agentcore/aws-targets.json` needs your account id.
+
 ## Prerequisites
 
 - **Node.js 20+** and the CLI:
@@ -91,10 +127,7 @@ One bill results: **AWS** charges for the harness, its VM and the Bedrock tokens
   ```
 - **AWS credentials** for a harness preview region: `us-east-1`, `us-west-2`,
   `ap-southeast-2`, or `eu-central-1`.
-  ```bash
-  set -a; source ~/agentcore-samples/00-getting-started/.env; set +a   # AWS_PROFILE + AWS_DEFAULT_REGION=us-west-2
-  # or just: export AWS_DEFAULT_REGION=us-west-2
-  ```
+  Set and check them as shown in [Set up your environment](#set-up-your-environment-profile-region-account) above.
 - **Bedrock model access** enabled for the OpenAI GPT-OSS models in your account.
   Check what's available:
   ```bash
