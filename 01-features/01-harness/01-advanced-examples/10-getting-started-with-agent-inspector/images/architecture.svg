@@ -1,0 +1,117 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 980 580" width="980" height="580" font-family="-apple-system, Helvetica, Arial, sans-serif">
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#444c56"/>
+    </marker>
+  </defs>
+
+  <rect x="1" y="1" width="978" height="578" rx="12" fill="#ffffff" stroke="#d0d7de"/>
+  <text x="490" y="28" text-anchor="middle" font-size="17" font-weight="700" fill="#1f2328">Agent Inspector: what talks to what</text>
+
+  <!-- ============ YOUR COMPUTER ============ -->
+  <rect x="20" y="45" width="290" height="500" rx="12" fill="#f6f8fa" stroke="#57606a" stroke-width="2"/>
+  <text x="38" y="70" font-size="15" font-weight="700" fill="#1f2328">Your computer</text>
+
+  <rect x="40" y="85" width="250" height="125" rx="10" fill="#ffffff" stroke="#57606a"/>
+  <text x="165" y="112" text-anchor="middle" font-size="15" font-weight="700" fill="#1f2328">Terminal</text>
+  <text x="165" y="135" text-anchor="middle" font-size="12" fill="#1f2328">agentcore CLI (or ./demo.sh)</text>
+  <text x="165" y="157" text-anchor="middle" font-size="12" fill="#1f2328">create, add harness, deploy,</text>
+  <text x="165" y="175" text-anchor="middle" font-size="12" fill="#1f2328">invoke</text>
+  <text x="165" y="197" text-anchor="middle" font-size="11" fill="#6e7781">you run this first</text>
+
+  <rect x="40" y="270" width="250" height="250" rx="10" fill="#f3ecff" stroke="#8c4fff" stroke-width="2"/>
+  <text x="165" y="298" text-anchor="middle" font-size="15" font-weight="700" fill="#1f2328">Agent Inspector</text>
+  <text x="165" y="318" text-anchor="middle" font-size="12" fill="#1f2328">agentcore dev --skip-deploy</text>
+  <text x="165" y="338" text-anchor="middle" font-size="11" fill="#6e7781">local web UI, opens in your browser</text>
+  <rect x="58" y="355" width="214" height="34" rx="6" fill="#ffffff" stroke="#8c4fff"/>
+  <text x="165" y="377" text-anchor="middle" font-size="12" fill="#1f2328">Chat panel: talk to the agent</text>
+  <rect x="58" y="399" width="214" height="34" rx="6" fill="#ffffff" stroke="#8c4fff"/>
+  <text x="165" y="421" text-anchor="middle" font-size="12" fill="#1f2328">Traces pane: spans, tokens, latency</text>
+  <rect x="58" y="443" width="214" height="34" rx="6" fill="#ffffff" stroke="#8c4fff"/>
+  <text x="165" y="465" text-anchor="middle" font-size="12" fill="#1f2328">Memory / Resources view</text>
+  <text x="165" y="502" text-anchor="middle" font-size="11" fill="#6e7781">nothing runs here except the UI</text>
+
+  <!-- ============ AWS CLOUD ============ -->
+  <rect x="370" y="45" width="590" height="500" rx="12" fill="#fff8ee" stroke="#ff9900" stroke-width="2"/>
+  <text x="388" y="70" font-size="15" font-weight="700" fill="#b25e00">AWS Cloud</text>
+  <text x="942" y="70" text-anchor="end" font-size="11" fill="#6e7781">your account</text>
+
+  <!-- Harness -->
+  <rect x="395" y="85" width="250" height="170" rx="10" fill="#ffffff" stroke="#8c4fff" stroke-width="1.5"/>
+  <text x="520" y="112" text-anchor="middle" font-size="15" font-weight="700" fill="#1f2328">AgentCore Harness</text>
+  <text x="520" y="137" text-anchor="middle" font-size="12" fill="#1f2328">managed agent loop</text>
+  <text x="520" y="157" text-anchor="middle" font-size="12" fill="#1f2328">isolated microVM per session</text>
+  <text x="520" y="177" text-anchor="middle" font-size="12" fill="#1f2328">built-in tools: shell, files</text>
+  <text x="520" y="207" text-anchor="middle" font-size="12" font-weight="700" fill="#1f2328">Automatic OpenTelemetry</text>
+  <text x="520" y="225" text-anchor="middle" font-size="11" fill="#6e7781">no code, no OTEL_* variables</text>
+
+  <!-- Bedrock -->
+  <rect x="685" y="85" width="255" height="75" rx="10" fill="#ffffff" stroke="#8c4fff" stroke-width="1.5"/>
+  <text x="812" y="115" text-anchor="middle" font-size="14" font-weight="700" fill="#1f2328">Amazon Bedrock</text>
+  <text x="812" y="137" text-anchor="middle" font-size="12" fill="#1f2328">Claude Sonnet 4.6 (the model)</text>
+
+  <!-- Memory -->
+  <rect x="685" y="180" width="255" height="75" rx="10" fill="#ffffff" stroke="#8c4fff" stroke-width="1.5"/>
+  <text x="812" y="210" text-anchor="middle" font-size="14" font-weight="700" fill="#1f2328">AgentCore Memory</text>
+  <text x="812" y="232" text-anchor="middle" font-size="12" fill="#1f2328">long-term memory for the harness</text>
+
+  <!-- CDK / CloudFormation -->
+  <rect x="395" y="300" width="180" height="75" rx="10" fill="#ffffff" stroke="#6e7781" stroke-width="1.5"/>
+  <text x="485" y="328" text-anchor="middle" font-size="13" font-weight="700" fill="#1f2328">CDK / CloudFormation</text>
+  <text x="485" y="349" text-anchor="middle" font-size="12" fill="#1f2328">creates the IAM role</text>
+  <text x="485" y="365" text-anchor="middle" font-size="12" fill="#1f2328">and the harness</text>
+
+  <!-- AWS Console GenAI Observability -->
+  <rect x="685" y="300" width="255" height="95" rx="10" fill="#ffffff" stroke="#ff9900" stroke-width="2"/>
+  <text x="812" y="326" text-anchor="middle" font-size="14" font-weight="700" fill="#1f2328">AWS Console</text>
+  <text x="812" y="346" text-anchor="middle" font-size="12" fill="#1f2328">GenAI Observability page</text>
+  <text x="812" y="364" text-anchor="middle" font-size="12" fill="#1f2328">Sessions, Traces, Spans</text>
+  <text x="812" y="383" text-anchor="middle" font-size="11" fill="#6e7781">same data, you open it in a browser</text>
+
+  <!-- CloudWatch -->
+  <rect x="395" y="440" width="545" height="85" rx="10" fill="#ffffff" stroke="#e7157b" stroke-width="2"/>
+  <text x="667" y="468" text-anchor="middle" font-size="15" font-weight="700" fill="#1f2328">Amazon CloudWatch</text>
+  <text x="667" y="490" text-anchor="middle" font-size="12" fill="#1f2328">log group aws/spans (needs Transaction Search, enabled once per account)</text>
+  <text x="667" y="509" text-anchor="middle" font-size="11" fill="#6e7781">the single source both views read</text>
+
+  <!-- ============ ARROWS ============ -->
+  <!-- 1 deploy: terminal -> CFN -->
+  <path d="M290,185 L395,335" fill="none" stroke="#444c56" stroke-width="1.8" marker-end="url(#arrow)"/>
+  <!-- CFN -> harness -->
+  <path d="M485,300 L485,255" fill="none" stroke="#444c56" stroke-width="1.8" marker-end="url(#arrow)"/>
+  <!-- 2 invoke: terminal -> harness -->
+  <path d="M290,115 L395,115" fill="none" stroke="#444c56" stroke-width="1.8" marker-end="url(#arrow)"/>
+  <!-- 3 harness <-> bedrock / memory -->
+  <path d="M645,122 L685,122" fill="none" stroke="#444c56" stroke-width="1.8" marker-end="url(#arrow)"/>
+  <path d="M645,217 L685,217" fill="none" stroke="#444c56" stroke-width="1.8" marker-end="url(#arrow)"/>
+  <!-- 4 harness -> cloudwatch (spans) -->
+  <path d="M610,255 L610,440" fill="none" stroke="#e7157b" stroke-width="2.2" marker-end="url(#arrow)"/>
+  <!-- 5 inspector reads cloudwatch -->
+  <path d="M290,480 L395,480" fill="none" stroke="#8c4fff" stroke-width="2.2" marker-end="url(#arrow)"/>
+  <!-- chat -> harness (dashed) -->
+  <path d="M290,372 Q330,300 405,255" fill="none" stroke="#8c4fff" stroke-width="1.8" stroke-dasharray="6 4" marker-end="url(#arrow)"/>
+  <!-- 6 console reads cloudwatch -->
+  <path d="M812,395 L812,440" fill="none" stroke="#ff9900" stroke-width="2.2" marker-end="url(#arrow)"/>
+
+  <!-- ============ NUMBER BADGES + LABELS ============ -->
+  <g font-size="12" font-weight="700" text-anchor="middle" fill="#ffffff">
+    <circle cx="326" cy="235" r="11" fill="#444c56"/><text x="326" y="239">1</text>
+    <circle cx="340" cy="100" r="11" fill="#444c56"/><text x="340" y="104">2</text>
+    <circle cx="665" cy="107" r="11" fill="#444c56"/><text x="665" y="111">3</text>
+    <circle cx="630" cy="345" r="11" fill="#e7157b"/><text x="630" y="349">4</text>
+    <circle cx="342" cy="466" r="11" fill="#8c4fff"/><text x="342" y="470">5</text>
+    <circle cx="832" cy="418" r="11" fill="#ff9900"/><text x="832" y="422">6</text>
+    <circle cx="318" cy="338" r="11" fill="#8c4fff"/><text x="318" y="342">7</text>
+  </g>
+  <g font-size="11" fill="#1f2328">
+    <text x="342" y="226">deploy</text>
+    <text x="340" y="132" text-anchor="middle">invoke</text>
+    <text x="640" y="362">spans</text>
+    <text x="352" y="498" text-anchor="middle">reads spans</text>
+    <text x="846" y="422">reads spans</text>
+    <text x="342" y="326">chat</text>
+  </g>
+
+  <!-- Footer -->
+  <text x="490" y="566" text-anchor="middle" font-size="11" fill="#6e7781">Deploy first, invoke at least once, then inspect: the Agent Inspector and the AWS Console read the same CloudWatch spans.</text>
+</svg>

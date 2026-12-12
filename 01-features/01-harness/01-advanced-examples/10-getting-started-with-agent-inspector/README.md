@@ -1,5 +1,20 @@
 # Getting started with the Agent Inspector
 
+## Architecture at a glance
+
+![Architecture: your terminal and the Agent Inspector on your computer, the AgentCore harness, Bedrock, memory, CloudWatch and the AWS Console in AWS](images/architecture.svg)
+
+1. **Deploy.** You run `agentcore deploy` (or `./demo.sh`). CDK / CloudFormation creates the IAM role and the harness in your AWS account.
+2. **Invoke.** `agentcore invoke` sends a prompt to the harness, which runs the agent loop in an isolated microVM.
+3. **Model and memory.** The harness calls Claude Sonnet 4.6 on Amazon Bedrock and uses AgentCore Memory.
+4. **Spans.** The harness emits OpenTelemetry spans to the CloudWatch `aws/spans` log group by itself. You add no code.
+5. **Agent Inspector.** `agentcore dev --skip-deploy` starts a local web UI on your computer. Its Traces pane reads the spans from CloudWatch.
+6. **AWS Console.** The GenAI Observability page shows the same spans as Sessions, Traces and Spans.
+7. **Chat.** The Inspector's chat panel invokes the deployed harness, so new conversations create new traces.
+
+The Agent Inspector runs only on your computer. Everything it shows comes from AWS, and it shows nothing until the
+harness has been deployed and invoked at least once.
+
 ![Agent Inspector showing the harness sessions, traces, and span tree](images/02-agent-inspector.gif)
 
 | Information         | Details                                                          |
