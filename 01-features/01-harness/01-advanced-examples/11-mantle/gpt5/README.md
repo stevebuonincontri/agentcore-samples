@@ -1,5 +1,18 @@
 # Run GPT-5.4 on a harness via the Mantle (OpenAI Responses) endpoint
 
+## Architecture at a glance
+
+![Architecture: terminal and Agent Inspector on your computer; harness, bedrock-mantle endpoint running GPT-5.4, memory, CloudWatch and the AWS Console in AWS](images/architecture.svg)
+
+1. **Deploy.** `agentcore deploy` (or `./demo.sh`) makes CDK / CloudFormation create the IAM role and the harness.
+2. **Invoke.** `agentcore invoke` sends a prompt to the harness, which runs the agent loop in an isolated microVM.
+3. **Mantle.** Because the harness was added with `--api-format responses`, it sends inference to the `bedrock-mantle`
+   endpoint (OpenAI-compatible) and not to `bedrock-runtime`. Auth is the execution role, with no API key.
+4. **Spans.** The harness writes OpenTelemetry spans to the CloudWatch `aws/spans` log group by itself.
+5. **Agent Inspector.** `agentcore dev --skip-deploy` opens a local web UI that reads those spans.
+6. **AWS Console.** The GenAI Observability page shows the same spans.
+7. **Chat.** The Inspector's chat panel invokes the deployed harness.
+
 ![Agent Inspector showing the GPT-5.4 harness span tree](images/02-agent-inspector.gif)
 
 | Information         | Details                                                          |
@@ -57,17 +70,60 @@ agentcore CLI  → create --no-agent → add harness --api-format responses → 
 
 The harness is auto-instrumented exactly like any other — no ADOT setup, no `OTEL_*` variables.
 
+## Set up your environment (profile, region, account)
+
+Do this in **every new terminal**, before `./demo.sh`. Environment variables do not carry over from one terminal to
+the next, and the AgentCore CLI and `aws` read them to decide which account and region to use.
+
+**Option A: load them from the project's `.env` file** (recommended). It holds `AWS_PROFILE`, `AWS_REGION` and
+`AWS_DEFAULT_REGION`, no secrets (credentials stay in `~/.aws/credentials`). The file is gitignored; if you don't have
+it, copy `00-getting-started/.env.example` to `00-getting-started/.env` and fill it in.
+
+```bash
+deactivate 2>/dev/null       # leave the Python venv if active: its legacy `agentcore` would shadow the npm CLI
+nvm use 20                   # the AgentCore CLI needs Node 20+
+set -a; source ~/agentcore-samples/00-getting-started/.env; set +a
+```
+
+**Option B: set them by hand** (use your own profile name):
+
+```bash
+export AWS_PROFILE=<your-profile>
+export AWS_REGION=us-east-1
+export AWS_DEFAULT_REGION=us-east-1
+```
+
+**Then show what is set** and confirm the credentials work:
+
+```bash
+echo "Profile: $AWS_PROFILE"
+echo "Region:  $AWS_REGION"
+export AWS_ACCOUNT_ID="$(aws sts get-caller-identity --query Account --output text)"
+echo "Account: $AWS_ACCOUNT_ID"
+agentcore --version          # should print 0.30.0
+```
+
+You should see your profile name, a harness preview region (`us-east-1`, `us-west-2`, `ap-southeast-2` or
+`eu-central-1`) and a 12-digit account id. If the account line prints an error, your credentials or SSO session are not
+valid (run `aws sso login --profile "$AWS_PROFILE"` if you use SSO).
+
+`demo.sh` reads `AWS_REGION` and defaults to `us-east-1` if it is not set. It finds your account id by itself.
+
 ## Prerequisites
 
 - **AgentCore CLI:** `npm install -g @aws/agentcore@0.30.0`
 - **AWS CLI v2** with credentials for a harness preview region
   (`us-east-1`, `us-west-2`, `ap-southeast-2`, `eu-central-1`).
-- Amazon Bedrock access to `openai.gpt-5.4` in that region (enable it under Bedrock model access).
+- Amazon Bedrock access to `openai.gpt-5.4` in that region (enable it under Bedrock model access, **before** you
+  run the demo; if you skip this, the invoke fails with `aws-marketplace:Subscribe` access denied, see
+  [Troubleshooting](#troubleshooting)).
 - **CloudWatch Transaction Search enabled once per account** (the script checks and prints the
   enable commands if missing). See
   [AgentCore Observability — getting started](https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/observability-get-started.html).
 
 ## Run
+
+First [set up your environment](#set-up-your-environment-profile-region-account), then run from this folder:
 
 ```bash
 # default region us-east-1; override with AWS_REGION
@@ -89,6 +145,10 @@ The harness is auto-instrumented exactly like any other — no ADOT setup, no `O
 The scaffold + deploy steps, showing `--api-format responses` and the `harness.json` it writes:
 
 ![demo.sh deploying the GPT-5.4 Mantle harness](images/01-deploy.gif)
+
+> **Where is the project?** `demo.sh` creates it in this folder, in a hidden, git-ignored directory named
+> `.demo-workspace-<project>`. Show it with `ls -a`. It also writes `.demo-state`, so `./cleanup.sh` knows exactly what
+> to remove.
 
 > **Account safety:** the account ID is detected at runtime (used only for a git-ignored
 > `aws-targets.json`) and masked as `<ACCOUNT>`; your username/home path is masked as `<USER>`. A
@@ -143,6 +203,35 @@ https://us-east-1.console.aws.amazon.com/cloudwatch/home?region=us-east-1#gen-ai
   permissions.
 - **Enable Transaction Search once per account, early**, so spans are visible when you need them.
 - **Clean up.** Run `./cleanup.sh` when you are done so no billable resources are left.
+
+## Troubleshooting
+
+### Issue: `401 access_denied` — "not authorized to perform: aws-marketplace:Subscribe"
+
+```
+Error: Error code: 401 - {'error': {'code': 'access_denied', 'message': 'Your subscription to the model could not be
+established. Reason: ... User: arn:aws:sts::<ACCOUNT>:assumed-role/<harness-role>/AgentCore-MicroVM-... is not
+authorized to perform: aws-marketplace:Subscribe on resource: * ...
+```
+
+The harness deployed and is running. The failure is on the model call: GPT-5.4 needs a model subscription in your
+account, and the harness execution role is not allowed to create one. This is an AWS permissions problem, not a
+problem with `demo.sh` or file permissions.
+
+Try these in order:
+
+1. **Enable the model once, with your own admin login.** In the Amazon Bedrock console, open **Model access**, enable
+   (or request) GPT-5.4 in the region you deploy to, and wait until it shows as available. Then invoke again with a
+   **new** `--session-id`.
+2. **Give the role the Marketplace permission.** If step 1 does not clear it, the execution role needs
+   `aws-marketplace:Subscribe` and `aws-marketplace:ViewSubscriptions`. The role is created by the CLI's CDK stack,
+   so a policy added by hand can be removed by a later `agentcore deploy`; prefer step 1.
+3. **Check the account and region.** The subscription is per account, and the model must be available in the region
+   you deploy to. Confirm with `echo "$AWS_REGION $AWS_ACCOUNT_ID"` (see
+   [Set up your environment](#set-up-your-environment-profile-region-account)).
+
+You may also see `NodeVersionSupportWarning` (the AWS SDK will need Node 22 after January 2027). It is only a warning;
+Node 20 still works for this sample.
 
 ## Clean up
 

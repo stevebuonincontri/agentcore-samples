@@ -1,0 +1,72 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 980 440" width="980" height="440" font-family="-apple-system, Helvetica, Arial, sans-serif">
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#444c56"/>
+    </marker>
+  </defs>
+  <rect x="1" y="1" width="978" height="438" rx="12" fill="#ffffff" stroke="#d0d7de"/>
+  <text x="490" y="28" text-anchor="middle" font-size="17" font-weight="700" fill="#1f2328">One harness, two Bedrock endpoints: --api-format picks the route</text>
+
+  <!-- You -->
+  <rect x="20" y="150" width="150" height="110" rx="10" fill="#f6f8fa" stroke="#57606a" stroke-width="2"/>
+  <text x="95" y="188" text-anchor="middle" font-size="15" font-weight="700" fill="#1f2328">You</text>
+  <text x="95" y="210" text-anchor="middle" font-size="12" fill="#1f2328">agentcore CLI</text>
+  <text x="95" y="228" text-anchor="middle" font-size="12" fill="#1f2328">or ./demo.sh</text>
+
+  <!-- AWS -->
+  <rect x="210" y="45" width="750" height="375" rx="12" fill="#fff8ee" stroke="#ff9900" stroke-width="2"/>
+  <text x="228" y="70" font-size="15" font-weight="700" fill="#b25e00">AWS Cloud</text>
+  <text x="942" y="70" text-anchor="end" font-size="11" fill="#6e7781">your account</text>
+
+  <!-- Harness -->
+  <rect x="235" y="140" width="230" height="130" rx="10" fill="#ffffff" stroke="#8c4fff" stroke-width="1.5"/>
+  <text x="350" y="168" text-anchor="middle" font-size="15" font-weight="700" fill="#1f2328">AgentCore Harness</text>
+  <text x="350" y="192" text-anchor="middle" font-size="12" fill="#1f2328">provider: bedrock</text>
+  <text x="350" y="212" text-anchor="middle" font-size="12" fill="#1f2328">execution role (IAM), no API key</text>
+  <text x="350" y="240" text-anchor="middle" font-size="12" font-weight="700" fill="#b25e00">model.apiFormat decides</text>
+  <text x="350" y="257" text-anchor="middle" font-size="12" font-weight="700" fill="#b25e00">which route is used</text>
+
+  <!-- Route 1: converse -->
+  <rect x="520" y="85" width="215" height="90" rx="10" fill="#ffffff" stroke="#6e7781" stroke-width="1.5"/>
+  <text x="627" y="112" text-anchor="middle" font-size="14" font-weight="700" fill="#1f2328">bedrock-runtime</text>
+  <text x="627" y="133" text-anchor="middle" font-size="12" fill="#1f2328">Bedrock Converse API</text>
+  <text x="627" y="153" text-anchor="middle" font-size="12" font-weight="700" fill="#444c56">--api-format converse_stream</text>
+  <text x="627" y="168" text-anchor="middle" font-size="11" fill="#6e7781">(default) Bedrock-native models</text>
+  <rect x="760" y="85" width="180" height="90" rx="10" fill="#f6f8fa" stroke="#d0d7de" stroke-dasharray="5 4"/>
+  <text x="850" y="120" text-anchor="middle" font-size="12" fill="#1f2328">the default route</text>
+  <text x="850" y="140" text-anchor="middle" font-size="11" fill="#6e7781">see 10-getting-started-</text>
+  <text x="850" y="155" text-anchor="middle" font-size="11" fill="#6e7781">with-agent-inspector</text>
+
+  <!-- Route 2: mantle -->
+  <rect x="520" y="235" width="215" height="90" rx="10" fill="#ffffff" stroke="#8c4fff" stroke-width="2"/>
+  <text x="627" y="262" text-anchor="middle" font-size="14" font-weight="700" fill="#1f2328">bedrock-mantle</text>
+  <text x="627" y="283" text-anchor="middle" font-size="12" fill="#1f2328">OpenAI-compatible APIs</text>
+  <text x="627" y="303" text-anchor="middle" font-size="12" font-weight="700" fill="#5b2fb3">--api-format responses</text>
+  <text x="627" y="318" text-anchor="middle" font-size="11" fill="#6e7781">or chat_completions</text>
+
+  <rect x="760" y="215" width="180" height="60" rx="10" fill="#ffffff" stroke="#8c4fff"/>
+  <text x="850" y="240" text-anchor="middle" font-size="13" font-weight="700" fill="#1f2328">endpoint/</text>
+  <text x="850" y="259" text-anchor="middle" font-size="12" fill="#1f2328">gpt-oss-120b (open-weight)</text>
+  <rect x="760" y="285" width="180" height="60" rx="10" fill="#ffffff" stroke="#8c4fff"/>
+  <text x="850" y="310" text-anchor="middle" font-size="13" font-weight="700" fill="#1f2328">gpt5/</text>
+  <text x="850" y="329" text-anchor="middle" font-size="12" fill="#1f2328">GPT-5.4 (Responses API only)</text>
+
+  <!-- CloudWatch -->
+  <rect x="235" y="350" width="500" height="55" rx="10" fill="#ffffff" stroke="#e7157b" stroke-width="2"/>
+  <text x="485" y="374" text-anchor="middle" font-size="14" font-weight="700" fill="#1f2328">Amazon CloudWatch: aws/spans</text>
+  <text x="485" y="393" text-anchor="middle" font-size="11" fill="#6e7781">same automatic telemetry on either route; read by Agent Inspector and AWS Console</text>
+
+  <!-- arrows -->
+  <path d="M170,205 L235,205" fill="none" stroke="#444c56" stroke-width="1.8" marker-end="url(#arrow)"/>
+  <path d="M465,170 L520,135" fill="none" stroke="#444c56" stroke-width="1.8" marker-end="url(#arrow)"/>
+  <path d="M465,240 L520,275" fill="none" stroke="#8c4fff" stroke-width="2.2" marker-end="url(#arrow)"/>
+  <path d="M735,265 L760,250" fill="none" stroke="#8c4fff" stroke-width="1.8" marker-end="url(#arrow)"/>
+  <path d="M735,285 L760,315" fill="none" stroke="#8c4fff" stroke-width="1.8" marker-end="url(#arrow)"/>
+  <path d="M350,270 L350,350" fill="none" stroke="#e7157b" stroke-width="2.2" marker-end="url(#arrow)"/>
+
+  <g font-size="11" fill="#1f2328">
+    <text x="360" y="315">spans</text>
+    <text x="200" y="196" text-anchor="middle">deploy /</text>
+    <text x="200" y="222" text-anchor="middle">invoke</text>
+  </g>
+</svg>
