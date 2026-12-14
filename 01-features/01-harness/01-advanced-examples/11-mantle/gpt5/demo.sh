@@ -150,6 +150,30 @@ deploy() {
   AWS_REGION="$REGION" run agentcore status --target default
 }
 
+# GPT-5.4 is a Marketplace-subscribed model. On the first call the harness execution
+# role must be allowed to create that subscription, otherwise the invoke fails with
+#   401 access_denied ... not authorized to perform: aws-marketplace:Subscribe
+# The CLI's CDK stack does not grant this, so we attach a small inline policy to the role.
+# (A later `agentcore deploy` may remove it; cleanup.sh deletes it before teardown.)
+MARKETPLACE_POLICY_NAME="AllowMarketplaceSubscribeForModel"
+MARKETPLACE_POLICY_DOC='{"Version":"2012-10-17","Statement":[{"Sid":"AllowMarketplaceSubscribeForModel","Effect":"Allow","Action":["aws-marketplace:Subscribe","aws-marketplace:ViewSubscriptions"],"Resource":"*"}]}'
+
+grant_marketplace_access() {
+  step "Step 2b: Allow the harness role to subscribe to GPT-5.4 (aws-marketplace)"
+  local role="${PROJECT_NAME}_${HARNESS_NAME}"
+  say "The role created by the deploy is: ${role}"
+  if aws iam get-role --role-name "$role" >/dev/null 2>&1; then
+    run aws iam put-role-policy --role-name "$role" \
+      --policy-name "$MARKETPLACE_POLICY_NAME" \
+      --policy-document "$MARKETPLACE_POLICY_DOC"
+    say "Waiting 15s for the IAM change to propagate..."
+    sleep 15
+  else
+    echo "${YELLOW}Could not find role ${role}; skipping. If the invoke fails with aws-marketplace:Subscribe,${RESET}"
+    echo "${YELLOW}attach the policy to the harness role by hand (see README, Troubleshooting).${RESET}"
+  fi
+}
+
 invoke() {
   step "Step 3: Invoke the GPT-5.4 harness through Mantle (one session, multiple turns)"
   cd "$WORKDIR/$PROJECT_NAME"
@@ -244,7 +268,13 @@ self_test() {
     converse_stream|responses|chat_completions) ;;
     *) echo "FAIL: API_FORMAT must be converse_stream|responses|chat_completions"; exit 1;;
   esac
-  echo "PASS: masking + files + API_FORMAT (${API_FORMAT}) valid."
+  echo "$MARKETPLACE_POLICY_DOC" | python3 -c '
+import sys, json
+d = json.load(sys.stdin)
+acts = d["Statement"][0]["Action"]
+assert "aws-marketplace:Subscribe" in acts and "aws-marketplace:ViewSubscriptions" in acts
+' 2>/dev/null || { echo "FAIL: Marketplace policy JSON invalid or missing actions"; exit 1; }
+  echo "PASS: masking + files + API_FORMAT (${API_FORMAT}) + Marketplace policy valid."
 }
 
 # ── main ───────────────────────────────────────────────────────────────────────
@@ -281,6 +311,7 @@ preflight
 write_state
 scaffold
 deploy
+grant_marketplace_access
 invoke
 verify
 inspect

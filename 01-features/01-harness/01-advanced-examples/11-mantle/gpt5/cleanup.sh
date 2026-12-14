@@ -47,6 +47,12 @@ run() { echo "${GREEN}\$ $*${RESET}" | mask; "$@" 2>&1 | mask; return "${PIPESTA
 
 echo "${BOLD}Tearing down the observability demo (region ${REGION})${RESET}"
 
+# demo.sh attached an inline Marketplace policy to the harness role (outside CDK).
+# Remove it first, best effort, so it can never block the role/stack deletion.
+echo "Removing the inline Marketplace policy from the harness role (if present)..."
+aws iam delete-role-policy --role-name "${PROJECT_NAME}_${HARNESS_NAME}" \
+  --policy-name AllowMarketplaceSubscribeForModel >/dev/null 2>&1 || true
+
 if [[ -d "$WORKDIR/$PROJECT_NAME" ]]; then
   cd "$WORKDIR/$PROJECT_NAME"
   # Removing the harness from the spec also drops its auto-created memory, so a

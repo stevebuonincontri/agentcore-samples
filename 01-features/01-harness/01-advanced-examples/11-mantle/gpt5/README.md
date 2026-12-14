@@ -114,9 +114,9 @@ valid (run `aws sso login --profile "$AWS_PROFILE"` if you use SSO).
 - **AgentCore CLI:** `npm install -g @aws/agentcore@0.30.0`
 - **AWS CLI v2** with credentials for a harness preview region
   (`us-east-1`, `us-west-2`, `ap-southeast-2`, `eu-central-1`).
-- Amazon Bedrock access to `openai.gpt-5.4` in that region (enable it under Bedrock model access, **before** you
-  run the demo; if you skip this, the invoke fails with `aws-marketplace:Subscribe` access denied, see
-  [Troubleshooting](#troubleshooting)).
+- Amazon Bedrock access to `openai.gpt-5.4` in that region (enable it under Bedrock model access). The
+  first invoke can still fail with `aws-marketplace:Subscribe` access denied, which `demo.sh` handles; see
+  [Troubleshooting](#troubleshooting).
 - **CloudWatch Transaction Search enabled once per account** (the script checks and prints the
   enable commands if missing). See
   [AgentCore Observability — getting started](https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/observability-get-started.html).
@@ -214,21 +214,30 @@ established. Reason: ... User: arn:aws:sts::<ACCOUNT>:assumed-role/<harness-role
 authorized to perform: aws-marketplace:Subscribe on resource: * ...
 ```
 
-The harness deployed and is running. The failure is on the model call: GPT-5.4 needs a model subscription in your
-account, and the harness execution role is not allowed to create one. This is an AWS permissions problem, not a
-problem with `demo.sh` or file permissions.
+The harness deployed and is running. The failure is on the model call: GPT-5.4 is a Marketplace-subscribed model,
+and the harness execution role (created by the CLI's CDK stack) is not allowed to create that subscription on first
+use. This is an AWS permissions problem, not a problem with `demo.sh` or file permissions.
 
-Try these in order:
+Enabling GPT-5.4 under Bedrock **Model access** with your own admin login does not fix it: the account can already
+report the model as authorized and available, and the role still fails.
 
-1. **Enable the model once, with your own admin login.** In the Amazon Bedrock console, open **Model access**, enable
-   (or request) GPT-5.4 in the region you deploy to, and wait until it shows as available. Then invoke again with a
-   **new** `--session-id`.
-2. **Give the role the Marketplace permission.** If step 1 does not clear it, the execution role needs
-   `aws-marketplace:Subscribe` and `aws-marketplace:ViewSubscriptions`. The role is created by the CLI's CDK stack,
-   so a policy added by hand can be removed by a later `agentcore deploy`; prefer step 1.
-3. **Check the account and region.** The subscription is per account, and the model must be available in the region
-   you deploy to. Confirm with `echo "$AWS_REGION $AWS_ACCOUNT_ID"` (see
-   [Set up your environment](#set-up-your-environment-profile-region-account)).
+**`demo.sh` handles this for you.** Step 2b attaches an inline policy, `AllowMarketplaceSubscribeForModel`
+(`aws-marketplace:Subscribe` and `aws-marketplace:ViewSubscriptions`), to the harness role right after the deploy,
+and `cleanup.sh` removes it before teardown.
+
+If you run the steps by hand, or the role was not found, attach it yourself. The role name is the project name, an
+underscore, then the harness name (for example project `gpt54abc123`, harness `gpt54_abc123`):
+
+```bash
+aws iam put-role-policy --role-name <project>_<harness> \
+  --policy-name AllowMarketplaceSubscribeForModel \
+  --policy-document '{"Version":"2012-10-17","Statement":[{"Effect":"Allow","Action":["aws-marketplace:Subscribe","aws-marketplace:ViewSubscriptions"],"Resource":"*"}]}'
+```
+
+Wait about 15 seconds, then invoke again with a **new** `--session-id`. The role is managed by the CLI's CDK stack, so
+a later `agentcore deploy` can remove the policy; attach it again if the error returns. Also check that the model is
+available in the region you deploy to (`echo "$AWS_REGION"`; see
+[Set up your environment](#set-up-your-environment-profile-region-account)).
 
 You may also see `NodeVersionSupportWarning` (the AWS SDK will need Node 22 after January 2027). It is only a warning;
 Node 20 still works for this sample.
