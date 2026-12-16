@@ -9,6 +9,87 @@
 | Tutorial components | AgentCore harness — `skills` parameter, native `awsSkills` source        |
 | Example complexity  | Intermediate                                                             |
 
+## Architecture at a glance
+
+![Architecture: aws_skills.py on your computer selects AWS Skills; the harness resource stores the selection; the AWS Skills baked into the harness runtime image are enabled in the microVM, where the agent reads them with its built-in tools](images/architecture.svg)
+
+**Where skills live.** AWS Skills are curated bundles from the
+[AWS Agent Toolkit](https://github.com/aws/agent-toolkit-for-aws), baked into the **harness runtime image** by AWS.
+They are not on your computer, and the script never uploads or installs anything. The on-VM file path is managed by
+the service and is not documented in this sample.
+
+**How they load.**
+
+1. `aws_skills.py` calls `create_harness(skills=[...])`. The `skills` value is only a **selection**: a list of paths
+   such as `core-skills/*`. Nothing is copied.
+2. The harness resource stores that selection. Set on the resource, it applies to every invocation. Passed to
+   `invoke_harness`, it applies to that one call.
+3. When the harness starts, the runtime **enables just the skills you selected** from the image. This is why a
+   harness with AWS Skills takes about 2–3 minutes to reach `READY`.
+4. On `invoke_harness`, the managed agent loop reads the enabled skill files with its built-in tools (fs, shell),
+   calls the model on Amazon Bedrock (Claude Haiku 4.5), and uses what the skill teaches. The answer streams back to
+   the script.
+
+**Other sources.** Each entry in the `skills` list uses exactly one source: `awsSkills` (this sample, zero install),
+or `path`, `s3` or `git` for your own custom skills. Custom skills are installed or pointed to by you; see
+[05-agent-skills](../05-agent-skills).
+
+## Set up your environment (Python venv, profile, region, account)
+
+This sample is a Python script (`aws_skills.py`, using boto3), so it needs the repo's Python virtual environment. It
+does **not** use the `agentcore` CLI. Do these steps in **every new terminal**.
+
+**1. Go to this folder and start the virtual environment.** The venv lives at the repo root (`.venv`, Python 3.13),
+four folders up from here:
+
+```bash
+cd ~/agentcore-samples/01-features/01-harness/01-advanced-examples/13-aws-skills
+source ../../../../.venv/bin/activate
+python --version                                         # Python 3.13.x
+python -c "import boto3; print(boto3.__version__)"       # must be 1.43.32 or newer
+```
+
+Your prompt should now start with `(agentcore-samples)` or `(.venv)`. Leave the venv later with `deactivate`.
+
+If `.venv` does not exist, create it from the repo root and install the requirements:
+
+```bash
+cd ~/agentcore-samples
+python3 -m venv .venv && source .venv/bin/activate
+pip install -r 01-features/01-harness/requirements.txt
+cd 01-features/01-harness/01-advanced-examples/13-aws-skills
+```
+
+**2. Set the AWS profile and region.** Option A loads them from the project's `.env` file (`AWS_PROFILE`, `AWS_REGION`,
+`AWS_DEFAULT_REGION`; no secrets, since credentials stay in `~/.aws/credentials`). If you don't have it, copy
+`00-getting-started/.env.example` to `00-getting-started/.env` and fill it in.
+
+```bash
+set -a; source ~/agentcore-samples/00-getting-started/.env; set +a
+```
+
+Option B sets them by hand (use your own profile name):
+
+```bash
+export AWS_PROFILE=<your-profile>
+export AWS_REGION=us-west-2
+export AWS_DEFAULT_REGION=us-west-2
+```
+
+**3. Show what is set, and your account.** This also confirms your credentials work:
+
+```bash
+echo "Profile: $AWS_PROFILE"
+echo "Region:  $AWS_DEFAULT_REGION"
+export AWS_ACCOUNT_ID="$(aws sts get-caller-identity --query Account --output text)"
+echo "Account: $AWS_ACCOUNT_ID"
+```
+
+You should see your profile name, a region where AgentCore Harness is available (for example `us-west-2`) and a
+12-digit account id. If the account line prints an error, your credentials or SSO session are not valid (run
+`aws sso login --profile "$AWS_PROFILE"` if you use SSO). The script reads `AWS_DEFAULT_REGION` first, then
+`AWS_REGION`, and uses `AWS_PROFILE` through boto3.
+
 ## Overview
 
 Give a harness agent native **AWS Skills** — curated capability bundles from the
@@ -100,9 +181,8 @@ The script deletes the harness automatically on exit (pass `--skip-cleanup` to k
 
 ## Running the Python Scripts
 
-```bash
-pip install -r ../../requirements.txt
-```
+First [set up your environment](#set-up-your-environment-python-venv-profile-region-account) (venv active, profile and
+region set). Then, from this folder:
 
 ```bash
 # Default — enable core-skills/* and summarize
