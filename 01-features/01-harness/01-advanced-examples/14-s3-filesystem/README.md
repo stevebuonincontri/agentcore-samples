@@ -372,10 +372,28 @@ Check them against the account and region printed above.
 First [set up your environment](#set-up-your-environment-python-venv-profile-region-account) (venv active, profile and
 region set), and stay in this folder.
 
-> **The `<...>` values below are markers, not real IDs.** Use the access point ARN, subnet IDs and security group IDs
-> printed by `provision_s3_filesystem.py` in [step 2 of the quick start](#quick-start-do-these-steps-in-order), or your
-> own. Both scripts check this before creating anything: a malformed ARN or the old example IDs (`fs-abc`,
+### Step 1 (optional): create the prerequisites with `--create-vpc`
+
+Skip this step only if you already have an S3 Files access point (on a versioned bucket) **and** a private subnet with
+NAT egress and a security group that allows NFS port 2049. Otherwise run it first; it builds the VPC, subnets, NAT
+gateway, versioned bucket, S3 Files file system, access point, mount targets and security group for you:
+
+```bash
+python provision_s3_filesystem.py --dry-run --create-vpc    # optional: preview, creates nothing
+python provision_s3_filesystem.py --create-vpc              # creates everything; the NAT gateway bills hourly
+```
+
+When it finishes it prints a ready-to-paste `python s3_filesystem.py ...` command with your real access point ARN, subnet
+IDs and security group IDs. Use those values in the commands below. If you already have a suitable VPC with private
+subnets but no access point, leave out `--create-vpc` and the script finds your private subnets itself. Remove
+everything it created later with `python provision_s3_filesystem.py --teardown` (see
+[Quick start, step 4](#quick-start-do-these-steps-in-order)).
+
+> **The `<...>` values in the commands below are markers, not real IDs.** Replace them with the values printed above,
+> or with your own. Both scripts check this before creating anything: a malformed ARN or the old example IDs (`fs-abc`,
 > `subnet-0abc1234`, `sg-0def5678`) stops the script immediately and points you back to the provisioner.
+
+### Step 2: run the scripts
 
 ```bash
 pip install -r ../../requirements.txt     # only if the venv was just created
