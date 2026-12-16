@@ -19,6 +19,66 @@
 
 **IAM scope.** The two permissions the runtime validates at create time (`GetAccessPoint`, `ListMountTargets`) must stay unscoped — `ListMountTargets` is authorized against the file system ID, so scoping it to the access point ARN denies it. The mount-time permissions (`ClientMount`, `ClientWrite`) are scoped to the single access point with an `AccessPointArn` condition.
 
+## Quick start: do these steps in order
+
+Run everything from this folder, in this order. Do not skip step 2: the scripts need a **real** S3 Files access point,
+subnet and security group, and the example IDs shown later in this README (`fs-abc`, `subnet-0abc1234`, ...) are
+placeholders that the API rejects.
+
+**Step 1. Set up your terminal** (every new terminal). Details:
+[Set up your environment](#set-up-your-environment-python-venv-profile-region-account).
+
+```bash
+cd ~/agentcore-samples/01-features/01-harness/01-advanced-examples/14-s3-filesystem
+source ../../../../.venv/bin/activate
+set -a; source ~/agentcore-samples/00-getting-started/.env; set +a
+echo "Profile: $AWS_PROFILE"; echo "Region: $AWS_REGION"
+export AWS_ACCOUNT_ID="$(aws sts get-caller-identity --query Account --output text)"; echo "Account: $AWS_ACCOUNT_ID"
+```
+
+**Step 2. Create the prerequisites, only if you don't already have them.** Do you already have an S3 Files access point
+(on a versioned bucket) **and** a private subnet with NAT egress and a security group that allows NFS port 2049?
+
+- **No (most people): let the script build everything for you.** It creates the VPC, subnets, NAT gateway, versioned
+  bucket, S3 Files file system, access point, mount targets and security group. You create nothing by hand.
+
+  ```bash
+  python provision_s3_filesystem.py --dry-run --create-vpc    # optional: preview, creates nothing
+  python provision_s3_filesystem.py --create-vpc              # takes a few minutes
+  ```
+
+  At the end it prints a ready-to-paste `python s3_filesystem.py ...` command containing your real access point ARN,
+  subnet IDs and security group IDs. **Copy that command for step 3.** It also writes `provision_state.json`, which is
+  how teardown knows what to delete. The NAT gateway bills hourly until you tear it down (step 4).
+
+  If you already have a suitable VPC with private subnets but no access point, leave out `--create-vpc`; the script
+  then discovers your private subnets with NAT egress by itself. If it reports that it found none, use `--create-vpc`.
+
+- **Yes:** skip this step and use your own access point ARN, subnet IDs and security group IDs in step 3.
+
+**Step 3. Run the demo.** Paste the command the provisioner printed (or use your own IDs):
+
+```bash
+python s3_filesystem.py \
+    --access-point-arn <real access point ARN> \
+    --subnet-ids <real subnet id> \
+    --security-group-ids <real security group id>
+```
+
+Creating the VPC-mode harness takes about 2-3 minutes before it is `READY`. Session A writes a file under `/mnt/data`,
+session B (a new microVM) reads it back. Optionally run the wiki use case with the same three flags:
+`python s3_llm_wiki.py ...` (see [Running the Python Scripts](#running-the-python-scripts)).
+
+**Step 4. Clean up when you are done.** The demo script deletes its own harness and role on exit. To remove what step 2
+created, run the teardown (skip this if you used your own resources):
+
+```bash
+python provision_s3_filesystem.py --teardown
+```
+
+Run it a **second time about an hour later** to remove the security group, which AgentCore holds until it releases the
+harness's network interfaces (the first run deletes everything that bills and tells you if anything is left).
+
 ## Overview
 
 A harness session runs in an isolated microVM with an **ephemeral** disk — when
@@ -312,21 +372,26 @@ Check them against the account and region printed above.
 First [set up your environment](#set-up-your-environment-python-venv-profile-region-account) (venv active, profile and
 region set), and stay in this folder.
 
+> **The `<...>` values below are markers, not real IDs.** Use the access point ARN, subnet IDs and security group IDs
+> printed by `provision_s3_filesystem.py` in [step 2 of the quick start](#quick-start-do-these-steps-in-order), or your
+> own. Both scripts check this before creating anything: a malformed ARN or the old example IDs (`fs-abc`,
+> `subnet-0abc1234`, `sg-0def5678`) stops the script immediately and points you back to the provisioner.
+
 ```bash
-pip install -r ../../requirements.txt
+pip install -r ../../requirements.txt     # only if the venv was just created
 ```
 
 ```bash
 # 1) The mechanism — prove persistence across sessions
 python s3_filesystem.py \
-    --access-point-arn arn:aws:s3files:us-west-2:111122223333:file-system/fs-abc/access-point/fsap-def \
-    --subnet-ids subnet-0abc1234 \
-    --security-group-ids sg-0def5678
+    --access-point-arn <ACCESS_POINT_ARN> \
+    --subnet-ids <SUBNET_ID> \
+    --security-group-ids <SECURITY_GROUP_ID>
 
 # Custom mount path + filename
 python s3_filesystem.py \
     --access-point-arn arn:aws:s3files:... \
-    --subnet-ids subnet-0abc1234 --security-group-ids sg-0def5678 \
+    --subnet-ids <SUBNET_ID> --security-group-ids <SECURITY_GROUP_ID> \
     --mount-path /mnt/shared \
     --filename trip-notes.md
 ```
@@ -334,12 +399,12 @@ python s3_filesystem.py \
 ```bash
 # 2) The LLM wiki — full demo (bootstrap, ingest, query, lint)
 python s3_llm_wiki.py \
-    --access-point-arn arn:aws:s3files:us-west-2:111122223333:file-system/fs-abc/access-point/fsap-def \
-    --subnet-ids subnet-0abc1234 --security-group-ids sg-0def5678
+    --access-point-arn <ACCESS_POINT_ARN> \
+    --subnet-ids <SUBNET_ID> --security-group-ids <SECURITY_GROUP_ID>
 
 # Query the existing wiki (it compounds — answers get filed back)
 python s3_llm_wiki.py --access-point-arn arn:aws:s3files:... \
-    --subnet-ids subnet-0abc1234 --security-group-ids sg-0def5678 \
+    --subnet-ids <SUBNET_ID> --security-group-ids <SECURITY_GROUP_ID> \
     --op query -m "How does the LLM wiki pattern differ from RAG?"
 ```
 

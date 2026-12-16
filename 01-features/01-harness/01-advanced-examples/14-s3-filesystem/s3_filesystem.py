@@ -57,14 +57,14 @@ Prerequisites
 Usage:
     # Mount an existing S3 Files access point at /mnt/data and run the demo
     python s3_filesystem.py \\
-        --access-point-arn arn:aws:s3files:us-west-2:111122223333:file-system/fs-abc/access-point/fsap-def \\
-        --subnet-ids subnet-0abc1234 \\
-        --security-group-ids sg-0def5678
+        --access-point-arn <ACCESS_POINT_ARN> \\
+        --subnet-ids <SUBNET_ID> \\
+        --security-group-ids <SECURITY_GROUP_ID>
 
     # Choose a different mount path and filename
     python s3_filesystem.py \\
         --access-point-arn arn:aws:s3files:... \\
-        --subnet-ids subnet-0abc1234 --security-group-ids sg-0def5678 \\
+        --subnet-ids <SUBNET_ID> --security-group-ids <SECURITY_GROUP_ID> \\
         --mount-path /mnt/shared \\
         --filename trip-notes.md
 
@@ -261,12 +261,32 @@ def stream_response(client, harness_arn, session_id, message, model_id, raw=Fals
 # ---------------------------------------------------------------------------
 # Main
 # ---------------------------------------------------------------------------
+ACCESS_POINT_ARN_PATTERN = re.compile(
+    r"^arn:aws[-a-z]*:s3files:[0-9a-z-]+:\d{12}:file-system/fs-[0-9a-f]{17,40}/access-point/fsap-[0-9a-f]{17,40}$"
+)
+PLACEHOLDER_IDS = {"subnet-0abc1234", "sg-0def5678"}
+
+
+def check_real_resources(parser, args):
+    """Fail fast, before creating any IAM role, if the IDs are examples or malformed."""
+    hint = (
+        "Run `python provision_s3_filesystem.py --create-vpc` first; it prints a ready-to-paste command "
+        "with real values (see 'Quick start' in the README)."
+    )
+    if not ACCESS_POINT_ARN_PATTERN.match(args.access_point_arn):
+        parser.error(f"--access-point-arn is not a real S3 Files access point ARN: {args.access_point_arn}\n{hint}")
+    ids = set(args.subnet_ids) | set(args.security_group_ids)
+    if ids & PLACEHOLDER_IDS:
+        parser.error(f"example IDs from the docs were passed: {sorted(ids & PLACEHOLDER_IDS)}\n{hint}")
+
+
 def main(args=None):
     if args is None:
         args = parser.parse_args()
 
     if not MOUNT_PATH_PATTERN.match(args.mount_path):
         parser.error(f"--mount-path must look like /mnt/<name> (got: {args.mount_path})")
+    check_real_resources(parser, args)
 
     control = get_agentcore_control_client()
     client = get_agentcore_client()
