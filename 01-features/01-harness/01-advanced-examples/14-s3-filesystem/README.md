@@ -9,6 +9,16 @@
 | Tutorial components | AgentCore harness — `filesystemConfigurations`, S3 Files access point    |
 | Example complexity  | Intermediate                                                             |
 
+## Architecture at a glance
+
+![Architecture: s3_filesystem.py on your computer creates a VPC-mode harness with a filesystemConfiguration; each invoke gets a fresh microVM in the VPC that mounts the S3 Files access point at /mnt/data via NFS through a mount target; Session A writes a file to /mnt/data and the session ends, but Session B — a brand-new microVM — mounts the same access point and reads the file back, proving the data lives in S3, not on the ephemeral VM disk](images/architecture.svg)
+
+**The persistence boundary.** Each session gets a fresh microVM with an ephemeral disk — anything written there is gone when the session ends. The S3-backed `/mnt/data` path crosses that boundary: Session A writes a file; Session B (a completely new VM) reads it back unchanged.
+
+**How the mount works.** The harness runs in VPC network mode so the microVM can reach the access point's **mount target** over NFS (port 2049). The harness configuration carries both a `networkConfiguration` (which subnets/security groups) and a `filesystemConfigurations` entry (which access point ARN, which mount path).
+
+**IAM scope.** The two permissions the runtime validates at create time (`GetAccessPoint`, `ListMountTargets`) must stay unscoped — `ListMountTargets` is authorized against the file system ID, so scoping it to the access point ARN denies it. The mount-time permissions (`ClientMount`, `ClientWrite`) are scoped to the single access point with an `AccessPointArn` condition.
+
 ## Overview
 
 A harness session runs in an isolated microVM with an **ephemeral** disk — when
@@ -108,6 +118,35 @@ the wait doesn't read as a hang.
 **Mount path format**: `mountPath` must match `/mnt/<name>` (validated by the script before the call).
 
 **IAM scope**: The mount permissions (`ClientMount`/`ClientWrite`) are scoped to the single access point with an `AccessPointArn` condition. The two the runtime checks at create time (`GetAccessPoint`, `ListMountTargets`) have to stay on `"*"`: `ListMountTargets` is authorized against the *file system* ID rather than the access point, so scoping it to the access point ARN denies it.
+
+## Alternatives: other ways to persist files across sessions
+
+The mount is not the only way to get data past the end of a session. The other common approach is to give the agent
+**tools** that read and write S3 for it: for example `read_file` / `write_file` tools backed by a Lambda function that
+calls `get_object` / `put_object` on a bucket. Both approaches keep the data in S3, outside the ephemeral VM disk.
+
+| | S3 mount (this sample) | Lambda read/write tools |
+|---|---|---|
+| How the agent sees files | A normal folder; its built-in file and shell tools work unchanged | Only through the tools you define |
+| Partial edits, append, rename, `grep` across many files | Natural | You build each one as a tool; plain S3 only does whole-object get and put |
+| Code the agent runs (`open("/mnt/data/x.csv")`) | Works directly | The agent must fetch the file first |
+| Cost per file operation | None beyond the file call itself | One model tool call plus a Lambda invoke each time |
+| Network setup | VPC mode, private subnets with NAT egress, NFS port 2049, S3 Files file system and mount targets, versioned bucket | Default network mode; no VPC |
+| Control | The agent can touch anything under the mount | Your code can validate paths, enforce size and schema, and log every access |
+| Portability | Harness only | Works with any agent framework |
+| Size limits | None that matter at this scale | Lambda payload limits (6 MB on a synchronous invoke); larger files need presigned URLs |
+
+**Choose the mount** when the agent works with files like a developer: many linked files, partial edits, `grep`, or
+scripts that read the data. The [LLM wiki](#use-case-a-persistent-llm-wiki) below is that case. With tools you would
+rebuild each of those operations by hand, and every file access would cost a model round trip.
+
+**Choose Lambda tools** when the agent only needs to save or load a few well-defined things (a report, a state blob),
+when you don't want to pay for VPC and NAT plumbing, or when you want a hard gate and audit trail on what the agent
+writes.
+
+**A third option:** the harness has a shell tool and an IAM execution role. If you grant the role access to a bucket,
+the agent can call S3 directly from the VM with no Lambda. Check that the SDK or CLI you need is in the runtime image
+before relying on it.
 
 ## Optional: provisioning the prerequisites
 
@@ -209,7 +248,69 @@ delete_harness_role()
 The script deletes the harness on exit (pass `--skip-cleanup` to keep it). It
 **leaves your S3 bucket and access point intact**.
 
+## Set up your environment (Python venv, profile, region, account)
+
+These samples are Python scripts (boto3), so they need the repo's Python virtual environment. They do **not** use the
+`agentcore` CLI. Do these steps in **every new terminal**.
+
+**1. Go to this folder and start the virtual environment.** The venv lives at the repo root (`.venv`, Python 3.13),
+four folders up from here:
+
+```bash
+cd ~/agentcore-samples/01-features/01-harness/01-advanced-examples/14-s3-filesystem
+source ../../../../.venv/bin/activate
+python --version                                         # Python 3.13.x
+python -c "import boto3; print(boto3.__version__)"       # boto3 must import without error
+```
+
+Your prompt should now start with `(agentcore-samples)` or `(.venv)`. Leave the venv later with `deactivate`.
+
+If `.venv` does not exist, create it from the repo root and install the requirements:
+
+```bash
+cd ~/agentcore-samples
+python3 -m venv .venv && source .venv/bin/activate
+pip install -r 01-features/01-harness/requirements.txt
+cd 01-features/01-harness/01-advanced-examples/14-s3-filesystem
+```
+
+**2. Set the AWS profile and region.** Option A loads them from the project's `.env` file (`AWS_PROFILE`, `AWS_REGION`,
+`AWS_DEFAULT_REGION`; no secrets, since credentials stay in `~/.aws/credentials`). If you don't have it, copy
+`00-getting-started/.env.example` to `00-getting-started/.env` and fill it in.
+
+```bash
+set -a; source ~/agentcore-samples/00-getting-started/.env; set +a
+```
+
+Option B sets them by hand (use your own profile name):
+
+```bash
+export AWS_PROFILE=<your-profile>
+export AWS_REGION=us-west-2
+export AWS_DEFAULT_REGION=us-west-2
+```
+
+**3. Show what is set, and your account.** This also confirms your credentials work:
+
+```bash
+echo "Profile: $AWS_PROFILE"
+echo "Region:  $AWS_REGION"
+export AWS_ACCOUNT_ID="$(aws sts get-caller-identity --query Account --output text)"
+echo "Account: $AWS_ACCOUNT_ID"
+```
+
+You should see your profile name, a region where AgentCore Harness is available (for example `us-west-2`) and a
+12-digit account id. If the account line prints an error, your credentials or SSO session are not valid (run
+`aws sso login --profile "$AWS_PROFILE"` if you use SSO).
+
+**The region must match your S3 Files access point.** The access point ARN contains its region
+(`arn:aws:s3files:us-west-2:...`), and the harness, subnets and security groups must be in that same region and VPC.
+Check them against the account and region printed above.
+
 ## Running the Python Scripts
+
+First [set up your environment](#set-up-your-environment-python-venv-profile-region-account) (venv active, profile and
+region set), and stay in this folder.
 
 ```bash
 pip install -r ../../requirements.txt

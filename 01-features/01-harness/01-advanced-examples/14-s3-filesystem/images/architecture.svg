@@ -1,0 +1,168 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 980 700" width="980" height="700" font-family="-apple-system, Helvetica, Arial, sans-serif">
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#444c56"/>
+    </marker>
+    <marker id="arrow-green" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#2ea043"/>
+    </marker>
+  </defs>
+
+  <!-- Outer border -->
+  <rect x="1" y="1" width="978" height="698" rx="12" fill="#ffffff" stroke="#d0d7de"/>
+
+  <!-- Title -->
+  <text x="490" y="30" text-anchor="middle" font-size="17" font-weight="700" fill="#1f2328">S3 filesystem mount: write in Session A, read in Session B — data persists in S3</text>
+
+  <!-- ============ YOUR COMPUTER ============ -->
+  <rect x="15" y="50" width="175" height="630" rx="12" fill="#f6f8fa" stroke="#57606a" stroke-width="2"/>
+  <text x="33" y="76" font-size="15" font-weight="700" fill="#1f2328">Your computer</text>
+
+  <rect x="30" y="90" width="145" height="110" rx="10" fill="#ffffff" stroke="#57606a"/>
+  <text x="102" y="113" text-anchor="middle" font-size="13" font-weight="700" fill="#1f2328">s3_filesystem.py</text>
+  <text x="102" y="133" text-anchor="middle" font-size="11" fill="#6e7781">prove persistence across</text>
+  <text x="102" y="149" text-anchor="middle" font-size="11" fill="#6e7781">the microVM boundary</text>
+  <text x="102" y="168" text-anchor="middle" font-size="10" fill="#6e7781">Python + boto3</text>
+  <text x="102" y="183" text-anchor="middle" font-size="10" fill="#6e7781">creates the harness once</text>
+
+  <rect x="30" y="218" width="145" height="110" rx="10" fill="#ffffff" stroke="#57606a"/>
+  <text x="102" y="241" text-anchor="middle" font-size="13" font-weight="700" fill="#1f2328">s3_llm_wiki.py</text>
+  <text x="102" y="261" text-anchor="middle" font-size="11" fill="#6e7781">compounding LLM wiki</text>
+  <text x="102" y="277" text-anchor="middle" font-size="11" fill="#6e7781">ingest / query / lint</text>
+  <text x="102" y="295" text-anchor="middle" font-size="11" fill="#6e7781">each in its own session</text>
+  <text x="102" y="311" text-anchor="middle" font-size="10" fill="#6e7781">Python + boto3</text>
+
+  <rect x="30" y="348" width="145" height="78" rx="10" fill="#ffffff" stroke="#d0d7de" stroke-dasharray="4 3"/>
+  <text x="102" y="371" text-anchor="middle" font-size="12" font-weight="700" fill="#1f2328">provision_s3_</text>
+  <text x="102" y="387" text-anchor="middle" font-size="12" font-weight="700" fill="#1f2328">filesystem.py</text>
+  <text x="102" y="407" text-anchor="middle" font-size="10" fill="#6e7781">optional: creates S3</text>
+  <text x="102" y="421" text-anchor="middle" font-size="10" fill="#6e7781">Files prereqs</text>
+
+  <text x="102" y="462" text-anchor="middle" font-size="11" fill="#6e7781">AWS profile + region</text>
+  <text x="102" y="478" text-anchor="middle" font-size="11" fill="#6e7781">from .env or env vars</text>
+
+  <!-- ============ AWS CLOUD ============ -->
+  <rect x="210" y="50" width="755" height="630" rx="12" fill="#fff8ee" stroke="#ff9900" stroke-width="2"/>
+  <text x="228" y="76" font-size="15" font-weight="700" fill="#b25e00">AWS Cloud</text>
+  <text x="952" y="76" text-anchor="end" font-size="11" fill="#6e7781">your account</text>
+
+  <!-- AgentCore Harness resource -->
+  <rect x="230" y="90" width="215" height="120" rx="10" fill="#ffffff" stroke="#8c4fff" stroke-width="1.5"/>
+  <text x="337" y="114" text-anchor="middle" font-size="14" font-weight="700" fill="#1f2328">AgentCore Harness</text>
+  <text x="337" y="133" text-anchor="middle" font-size="11" fill="#1f2328">networkMode: VPC</text>
+  <text x="337" y="151" text-anchor="middle" font-size="11" fill="#1f2328">filesystemConfigurations</text>
+  <text x="337" y="169" text-anchor="middle" font-size="11" fill="#1f2328">mountPath: /mnt/data</text>
+  <text x="337" y="195" text-anchor="middle" font-size="10" fill="#6e7781">applied to every invocation</text>
+
+  <!-- IAM execution role -->
+  <rect x="460" y="90" width="215" height="120" rx="10" fill="#ffffff" stroke="#6e7781" stroke-width="1.5"/>
+  <text x="567" y="114" text-anchor="middle" font-size="14" font-weight="700" fill="#1f2328">IAM execution role</text>
+  <text x="567" y="133" text-anchor="middle" font-size="11" fill="#6e7781">s3files:GetAccessPoint  *</text>
+  <text x="567" y="151" text-anchor="middle" font-size="11" fill="#6e7781">s3files:ListMountTargets  *</text>
+  <text x="567" y="169" text-anchor="middle" font-size="11" fill="#6e7781">s3files:ClientMount  (scoped)</text>
+  <text x="567" y="187" text-anchor="middle" font-size="11" fill="#6e7781">s3files:ClientWrite  (scoped)</text>
+  <text x="567" y="203" text-anchor="middle" font-size="10" fill="#6e7781">* must stay unscoped — service validates at create</text>
+
+  <!-- ============ VPC BOX ============ -->
+  <rect x="230" y="228" width="445" height="437" rx="10" fill="#ebf8ff" stroke="#2f81f7" stroke-width="2"/>
+  <text x="250" y="252" font-size="13" font-weight="700" fill="#0969da">VPC — private subnet(s) with NAT egress</text>
+
+  <!-- Session A microVM -->
+  <rect x="248" y="264" width="200" height="155" rx="10" fill="#f3ecff" stroke="#8c4fff" stroke-width="1.5"/>
+  <text x="348" y="287" text-anchor="middle" font-size="13" font-weight="700" fill="#1f2328">Session A microVM</text>
+  <text x="348" y="305" text-anchor="middle" font-size="10" fill="#6e7781">managed agent loop · Claude Haiku 4.5</text>
+  <rect x="263" y="317" width="170" height="44" rx="6" fill="#ffffff" stroke="#2ea043" stroke-width="1.5"/>
+  <text x="348" y="336" text-anchor="middle" font-size="12" font-weight="700" fill="#2ea043">/mnt/data  (S3-backed)</text>
+  <text x="348" y="352" text-anchor="middle" font-size="11" fill="#1f2328">writes harness-note.md</text>
+  <rect x="263" y="368" width="170" height="38" rx="6" fill="#f6f8fa" stroke="#d0d7de" stroke-dasharray="4 3"/>
+  <text x="348" y="384" text-anchor="middle" font-size="10" fill="#6e7781">VM disk: ephemeral</text>
+  <text x="348" y="399" text-anchor="middle" font-size="10" fill="#6e7781">gone when session ends</text>
+
+  <!-- Session boundary -->
+  <line x1="248" y1="428" x2="448" y2="428" stroke="#d0d7de" stroke-width="1.5" stroke-dasharray="6 4"/>
+  <text x="348" y="441" text-anchor="middle" font-size="10" fill="#6e7781">session ends — VM disk erased</text>
+
+  <!-- Session B microVM -->
+  <rect x="248" y="451" width="200" height="155" rx="10" fill="#f3ecff" stroke="#8c4fff" stroke-width="1.5"/>
+  <text x="348" y="474" text-anchor="middle" font-size="13" font-weight="700" fill="#1f2328">Session B microVM</text>
+  <text x="348" y="491" text-anchor="middle" font-size="10" fill="#b25e00">↑ fresh VM (new session_id)</text>
+  <text x="348" y="507" text-anchor="middle" font-size="10" fill="#6e7781">managed agent loop · Claude Haiku 4.5</text>
+  <rect x="263" y="516" width="170" height="44" rx="6" fill="#ffffff" stroke="#2ea043" stroke-width="1.5"/>
+  <text x="348" y="535" text-anchor="middle" font-size="12" font-weight="700" fill="#2ea043">/mnt/data  (re-mounted)</text>
+  <text x="348" y="551" text-anchor="middle" font-size="11" fill="#1f2328">reads harness-note.md</text>
+  <text x="348" y="574" text-anchor="middle" font-size="12" font-weight="700" fill="#2ea043">← file is still there!</text>
+  <text x="348" y="591" text-anchor="middle" font-size="10" fill="#6e7781">survived the session boundary</text>
+
+  <!-- Mount target -->
+  <rect x="462" y="358" width="195" height="90" rx="10" fill="#ffffff" stroke="#2f81f7" stroke-width="1.5"/>
+  <text x="559" y="381" text-anchor="middle" font-size="13" font-weight="700" fill="#1f2328">Mount target</text>
+  <text x="559" y="399" text-anchor="middle" font-size="11" fill="#6e7781">NFS port 2049</text>
+  <text x="559" y="417" text-anchor="middle" font-size="11" fill="#6e7781">ENI in your subnet</text>
+  <text x="559" y="434" text-anchor="middle" font-size="10" fill="#6e7781">serves both sessions</text>
+
+  <!-- ============ S3 FILES LAYER ============ -->
+  <rect x="690" y="228" width="254" height="437" rx="10" fill="#f0fff4" stroke="#2ea043" stroke-width="2"/>
+  <text x="710" y="252" font-size="13" font-weight="700" fill="#2ea043">S3 Files persistence layer</text>
+
+  <!-- S3 Files Access Point -->
+  <rect x="703" y="264" width="225" height="135" rx="10" fill="#ffffff" stroke="#2ea043" stroke-width="1.5"/>
+  <text x="815" y="287" text-anchor="middle" font-size="13" font-weight="700" fill="#1f2328">S3 Files Access Point</text>
+  <text x="815" y="307" text-anchor="middle" font-size="10" fill="#6e7781">arn:aws:s3files:…/fsap-xxxx</text>
+  <text x="815" y="325" text-anchor="middle" font-size="11" fill="#6e7781">mount target connects here</text>
+  <text x="815" y="343" text-anchor="middle" font-size="11" fill="#6e7781">authorizes ClientMount + ClientWrite</text>
+  <text x="815" y="362" text-anchor="middle" font-size="10" fill="#6e7781">ARN goes in filesystemConfigurations</text>
+  <text x="815" y="379" text-anchor="middle" font-size="10" fill="#6e7781">mountPath must match /mnt/&lt;name&gt;</text>
+
+  <!-- S3 Bucket -->
+  <rect x="703" y="416" width="225" height="230" rx="10" fill="#ffffff" stroke="#ff9900" stroke-width="1.5"/>
+  <text x="815" y="440" text-anchor="middle" font-size="13" font-weight="700" fill="#1f2328">S3 Bucket (versioned)</text>
+  <text x="815" y="459" text-anchor="middle" font-size="10" fill="#6e7781">versioning required at bucket creation</text>
+  <!-- File item -->
+  <rect x="718" y="470" width="195" height="52" rx="6" fill="#f6f8fa" stroke="#2ea043" stroke-width="1.5"/>
+  <text x="815" y="493" text-anchor="middle" font-size="12" font-weight="700" fill="#1f2328">harness-note.md</text>
+  <text x="815" y="511" text-anchor="middle" font-size="10" fill="#6e7781">written by Session A, read by Session B</text>
+  <!-- S3 wiki structure for s3_llm_wiki.py -->
+  <text x="815" y="542" text-anchor="middle" font-size="11" fill="#6e7781">/mnt/wiki/pages/  · sources/  · log.md</text>
+  <text x="815" y="559" text-anchor="middle" font-size="11" fill="#6e7781">(LLM wiki layout)</text>
+  <!-- Key note -->
+  <text x="815" y="588" text-anchor="middle" font-size="12" font-weight="700" fill="#2ea043">lives here — not on the VM disk</text>
+  <text x="815" y="606" text-anchor="middle" font-size="10" fill="#6e7781">persists across sessions indefinitely</text>
+  <text x="815" y="624" text-anchor="middle" font-size="10" fill="#6e7781">key prefix scoped by access point</text>
+
+  <!-- ============ ARROWS ============ -->
+
+  <!-- 1: create_harness → Harness resource -->
+  <path d="M190,150 L230,150" fill="none" stroke="#444c56" stroke-width="1.8" marker-end="url(#arrow)"/>
+
+  <!-- 2: invoke(session_A) → Session A microVM -->
+  <path d="M190,340 L248,340" fill="none" stroke="#444c56" stroke-width="1.8" marker-end="url(#arrow)"/>
+
+  <!-- 3: Session A writes → Mount target (NFS) -->
+  <path d="M448,344 L462,378" fill="none" stroke="#2ea043" stroke-width="1.8" marker-end="url(#arrow-green)"/>
+
+  <!-- 4: invoke(session_B) → Session B microVM -->
+  <path d="M190,528 L248,528" fill="none" stroke="#444c56" stroke-width="1.8" marker-end="url(#arrow)"/>
+
+  <!-- 5: Session B reads ← Mount target (NFS) -->
+  <path d="M462,428 L448,528" fill="none" stroke="#2ea043" stroke-width="1.8" marker-end="url(#arrow-green)"/>
+
+  <!-- 6: Mount target → S3 Files Access Point (crosses VPC boundary) -->
+  <path d="M657,397 L703,345" fill="none" stroke="#2ea043" stroke-width="2.0" marker-end="url(#arrow-green)"/>
+
+  <!-- 7: S3 Files Access Point → S3 Bucket -->
+  <path d="M815,399 L815,416" fill="none" stroke="#2ea043" stroke-width="1.8" marker-end="url(#arrow-green)"/>
+
+  <!-- ============ BADGES ============ -->
+  <g font-size="12" font-weight="700" text-anchor="middle" fill="#ffffff">
+    <circle cx="213" cy="150" r="11" fill="#444c56"/><text x="213" y="154">1</text>
+    <circle cx="213" cy="340" r="11" fill="#444c56"/><text x="213" y="344">2</text>
+    <circle cx="453" cy="358" r="11" fill="#2ea043"/><text x="453" y="362">3</text>
+    <circle cx="213" cy="528" r="11" fill="#444c56"/><text x="213" y="532">4</text>
+    <circle cx="453" cy="450" r="11" fill="#2ea043"/><text x="453" y="454">5</text>
+    <circle cx="678" cy="368" r="11" fill="#2ea043"/><text x="678" y="372">6</text>
+  </g>
+
+  <!-- ============ FOOTER LEGEND ============ -->
+  <text x="490" y="662" text-anchor="middle" font-size="11" fill="#6e7781">1 create_harness(networkConfig, filesystemConfig)   2 invoke_harness (Session A) — microVM mounts /mnt/data, writes the file</text>
+  <text x="490" y="679" text-anchor="middle" font-size="11" fill="#6e7781">3 write via NFS  →  mount target  →  S3 Files   4 invoke_harness (Session B, new session_id = new VM)   5 read via NFS — same S3 data   6 NFS across VPC boundary</text>
+</svg>
