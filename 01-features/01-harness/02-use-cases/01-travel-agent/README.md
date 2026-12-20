@@ -13,18 +13,22 @@
 
 ### Where the Strands agent lives, and what the container is for
 
-![Inside one session: the Strands Agents loop and the container environment share one microVM; the model, Browser, Exa, Code Interpreter and Memory are separate services the loop calls](images/inside-the-microvm.svg)
+![Inside one session: the Strands agent loop, its file and shell tools and the container environment all run in one microVM; the model, Browser, Exa, Code Interpreter and Memory are separate services the loop calls](images/inside-the-microvm.svg)
 
-- **The Strands agent is the harness's managed agent loop.** You never write or deploy it. It runs inside the session's
-  microVM, and its spans appear in traces as `invoke_agent Strands Agents`.
-- **The container is the environment the agent works in:** its shell, Python, and `/tmp`. This demo uses the default
-  Amazon Linux 2023 image. A custom container only changes this layer (see
+- **The agent runs in AWS, inside the session's microVM.** The microVM runs on AgentCore Runtime. The agent is the
+  harness's managed [Strands Agents](https://strandsagents.com/) loop: you never write, package or deploy it. Its spans
+  appear in traces as `invoke_agent Strands Agents`.
+- **The container image is the environment that loop runs in** (OS, Python, shell, `/tmp`). This demo uses the default
+  Amazon Linux 2023 image. A custom container swaps the image only (see
   [Custom Containers](../../01-advanced-examples/01-custom-containers/README.md)).
-- **Browser, Exa, Code Interpreter, Memory and the model are separate services.** The loop calls them; they do not
-  run in the container.
+- **Not the same as AgentCore Runtime.** With Runtime you write the agent, package it in your own container and that
+  container serves the `/invocations` endpoint. With a harness, AgentCore supplies the agent and the endpoint.
+  See [AgentCore harness vs. Runtime](https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/harness-vs-runtime.html).
+- **Browser, Exa, Code Interpreter, Memory and the model are separate services** that the loop calls.
 
-> The Strands and microVM details come from the trace names in the other harness samples and the harness docs, not from
-> the demo code: this script talks to the harness only through boto3.
+> Sources: the [getting-started architecture](../../00-getting-started/README.md) (agent loop, `file_operations` and
+> shell tools inside the microVM) and the AWS docs above. The exact internal split between the loop process and the
+> container image is not documented in detail; the diagram shows them as one environment.
 
 ![Architecture: the six parts of travel_agent.py around one harness microVM, with the browser, Exa MCP and code interpreter tools, memory, the local chat UI and CloudWatch traces](architecture.png)
 
