@@ -1,0 +1,75 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 560" width="1000" height="560" font-family="-apple-system, Helvetica, Arial, sans-serif">
+<defs>
+<marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#444c56"/></marker>
+</defs>
+<rect x="1" y="1" width="998" height="558" rx="12" fill="#fff" stroke="#d0d7de"/>
+<text x="500" y="28" text-anchor="middle" font-size="17" font-weight="700" fill="#1f2328">Inside one session: where the Strands agent lives, and what the container is for</text>
+
+<!-- caller -->
+<rect x="20" y="170" width="150" height="110" rx="10" fill="#f6f8fa" stroke="#57606a" stroke-width="2"/>
+<text x="95" y="196" text-anchor="middle" font-size="14" font-weight="700" fill="#1f2328">Your computer</text>
+<text x="95" y="220" text-anchor="middle" font-size="12" fill="#1f2328">travel_agent.py</text>
+<text x="95" y="238" text-anchor="middle" font-size="12" fill="#1f2328">chat UI</text>
+<text x="95" y="262" text-anchor="middle" font-size="11" fill="#57606a">boto3 calls</text>
+
+<!-- microVM -->
+<rect x="215" y="50" width="540" height="480" rx="14" fill="#f3eefe" stroke="#8c4fff" stroke-width="2.5"/>
+<text x="235" y="76" font-size="15" font-weight="700" fill="#5b2fb5">One session = one microVM</text>
+<text x="235" y="94" font-size="11.5" fill="#57606a">new runtimeSessionId = new, isolated VM with an empty /tmp; same ID = same VM</text>
+
+<!-- strands layer -->
+<rect x="240" y="112" width="490" height="170" rx="10" fill="#fff" stroke="#8c4fff" stroke-width="2"/>
+<text x="258" y="136" font-size="14" font-weight="700" fill="#1f2328">1. Managed agent loop: Strands Agents</text>
+<text x="258" y="156" font-size="12" fill="#57606a">The "brain". Started for you by the harness; you write no agent code.</text>
+<rect x="258" y="170" width="140" height="48" rx="8" fill="#f3eefe" stroke="#8c4fff"/>
+<text x="328" y="190" text-anchor="middle" font-size="12" font-weight="700" fill="#1f2328">Event loop</text>
+<text x="328" y="206" text-anchor="middle" font-size="11" fill="#57606a">think, then act, repeat</text>
+<rect x="420" y="170" width="140" height="48" rx="8" fill="#f3eefe" stroke="#8c4fff"/>
+<text x="490" y="190" text-anchor="middle" font-size="12" font-weight="700" fill="#1f2328">System prompt</text>
+<text x="490" y="206" text-anchor="middle" font-size="11" fill="#57606a">from create_harness</text>
+<rect x="582" y="170" width="130" height="48" rx="8" fill="#f3eefe" stroke="#8c4fff"/>
+<text x="647" y="190" text-anchor="middle" font-size="12" font-weight="700" fill="#1f2328">Tool router</text>
+<text x="647" y="206" text-anchor="middle" font-size="11" fill="#57606a">picks a tool to call</text>
+<text x="258" y="250" font-size="11.5" fill="#57606a">Its traces show up as</text>
+<text x="258" y="268" font-size="11.5" font-family="Menlo, Consolas, monospace" fill="#1f2328">invoke_agent Strands Agents > execute_event_loop_cycle > chat</text>
+
+<!-- container layer -->
+<rect x="240" y="320" width="490" height="190" rx="10" fill="#fff" stroke="#2ea043" stroke-width="2"/>
+<text x="258" y="344" font-size="14" font-weight="700" fill="#1f2328">2. Environment: the container</text>
+<text x="258" y="364" font-size="12" fill="#57606a">The "hands". Where the agent's shell commands and files actually run.</text>
+<rect x="258" y="378" width="215" height="54" rx="8" fill="#eaf7ec" stroke="#2ea043"/>
+<text x="365" y="398" text-anchor="middle" font-size="12" font-weight="700" fill="#1f2328">Shell + Python + /tmp</text>
+<text x="365" y="416" text-anchor="middle" font-size="11" fill="#57606a">default image: Amazon Linux 2023</text>
+<rect x="495" y="378" width="217" height="54" rx="8" fill="#eaf7ec" stroke="#2ea043"/>
+<text x="603" y="398" text-anchor="middle" font-size="12" font-weight="700" fill="#1f2328">Files the agent writes</text>
+<text x="603" y="416" text-anchor="middle" font-size="11" fill="#57606a">/tmp/travel.html, weather.html</text>
+<text x="258" y="456" font-size="11.5" fill="#1f2328">This demo uses the default image. A custom container swaps in your own</text>
+<text x="258" y="474" font-size="11.5" fill="#1f2328">image (Node, Go, Rust...) so the agent gets those tools; the loop stays the same.</text>
+<text x="258" y="496" font-size="11.5" fill="#57606a">ExecuteCommand reads these files back to your computer (Parts 3 and 5).</text>
+
+<!-- loop to container -->
+<path d="M485 282 L485 320" stroke="#444c56" stroke-width="2" fill="none" marker-end="url(#a)"/>
+<text x="495" y="306" font-size="11" fill="#57606a">runs commands</text>
+
+<!-- caller arrows -->
+<path d="M170 205 L240 205" stroke="#444c56" stroke-width="2" fill="none" marker-end="url(#a)"/>
+<text x="205" y="190" text-anchor="middle" font-size="10.5" fill="#57606a">invoke</text>
+<path d="M240 440 L190 440 L190 270 L170 270" stroke="#444c56" stroke-width="2" fill="none" stroke-dasharray="5 4" marker-end="url(#a)"/>
+<text x="120" y="320" text-anchor="middle" font-size="10.5" fill="#57606a">ExecuteCommand:</text>
+<text x="120" y="334" text-anchor="middle" font-size="10.5" fill="#57606a">read files back</text>
+
+<!-- outside services -->
+<rect x="800" y="60" width="180" height="440" rx="12" fill="#f6f8fa" stroke="#57606a" stroke-width="2"/>
+<text x="890" y="86" text-anchor="middle" font-size="14" font-weight="700" fill="#1f2328">Called by the loop</text>
+<text x="890" y="102" text-anchor="middle" font-size="11" fill="#57606a">outside the microVM</text>
+<g font-size="12" fill="#1f2328" text-anchor="middle">
+<rect x="815" y="120" width="150" height="50" rx="8" fill="#fff" stroke="#57606a"/><text x="890" y="140" font-weight="700">Amazon Bedrock</text><text x="890" y="157" font-size="11" fill="#57606a">Claude Haiku 4.5</text>
+<rect x="815" y="190" width="150" height="50" rx="8" fill="#fff" stroke="#57606a"/><text x="890" y="210" font-weight="700">AgentCore Browser</text><text x="890" y="227" font-size="11" fill="#57606a">Part 5</text>
+<rect x="815" y="260" width="150" height="50" rx="8" fill="#fff" stroke="#57606a"/><text x="890" y="280" font-weight="700">Exa search (MCP)</text><text x="890" y="297" font-size="11" fill="#57606a">Part 6</text>
+<rect x="815" y="330" width="150" height="50" rx="8" fill="#fff" stroke="#57606a"/><text x="890" y="350" font-weight="700">Code Interpreter</text><text x="890" y="367" font-size="11" fill="#57606a">Part 6</text>
+<rect x="815" y="400" width="150" height="50" rx="8" fill="#fff" stroke="#57606a"/><text x="890" y="420" font-weight="700">AgentCore Memory</text><text x="890" y="437" font-size="11" fill="#57606a">Part 4</text>
+</g>
+<path d="M730 150 L800 150" stroke="#444c56" stroke-width="2" fill="none" marker-end="url(#a)"/>
+<text x="765" y="140" text-anchor="middle" font-size="10.5" fill="#57606a">calls</text>
+<text x="500" y="548" text-anchor="middle" font-size="10.5" fill="#57606a">Browser, Exa and Code Interpreter run in their own services, not in the container. Only shell commands and files live in the container.</text>
+</svg>

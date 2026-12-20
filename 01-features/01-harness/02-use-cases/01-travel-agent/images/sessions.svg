@@ -1,0 +1,85 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 745" width="1100" height="745" font-family="-apple-system, Helvetica, Arial, sans-serif">
+<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#444c56"/></marker></defs>
+<rect x="1" y="1" width="1098" height="743" rx="12" fill="#fff" stroke="#d0d7de" stroke-width="1"/>
+<text x="550.0" y="28" text-anchor="middle" font-size="17" font-weight="700" fill="#1f2328">One harness, four sessions: which calls share a session ID</text>
+<rect x="30" y="50" width="1040" height="80" rx="12" fill="#f3ecff" stroke="#8c4fff" stroke-width="2"/>
+<text x="550" y="75" text-anchor="middle" font-size="15" font-weight="700" fill="#1f2328">ONE harness   TravelGuideAgent_xxxxxxxx   (create_harness, Part 1)</text>
+<text x="550" y="96" text-anchor="middle" font-size="12" font-weight="400" fill="#1f2328">Part 4 calls update_harness on this same harness to attach memory. It is not a second harness.</text>
+<text x="550" y="116" text-anchor="middle" font-size="12" font-weight="400" fill="#6e7781">Every invoke names a runtimeSessionId. A new ID starts a brand-new microVM with an empty /tmp.</text>
+<path d="M155.0,130 L155.0,175" fill="none" stroke="#444c56" stroke-width="1.8" marker-end="url(#a)"/>
+<rect x="30" y="175" width="250" height="345" rx="10" fill="#f6f8fa" stroke="#57606a" stroke-width="1.5"/>
+<text x="155.0" y="200" text-anchor="middle" font-size="14" font-weight="700" fill="#1f2328">Session 1</text>
+<text x="155.0" y="219" text-anchor="middle" font-size="11.5" font-weight="400" fill="#6e7781" font-family="Menlo, Consolas, monospace">session_id</text>
+<text x="155.0" y="238" text-anchor="middle" font-size="12" font-weight="700" fill="#b25e00">Parts 2 and 3</text>
+<text x="155.0" y="256" text-anchor="middle" font-size="11" font-weight="400" fill="#6e7781">its own microVM, its own /tmp</text>
+<rect x="42" y="282" width="226" height="50" rx="6" fill="#fff" stroke="#8c959f" stroke-width="1"/>
+<text x="52" y="301" text-anchor="start" font-size="11" font-weight="700" fill="#8c4fff">invoke</text>
+<text x="52" y="315" text-anchor="start" font-size="10.5" font-weight="400" fill="#1f2328">HTML travel guide, writes</text>
+<text x="52" y="328" text-anchor="start" font-size="10.5" font-weight="400" fill="#1f2328">/tmp/travel.html</text>
+<rect x="42" y="340" width="226" height="50" rx="6" fill="#fff" stroke="#8c959f" stroke-width="1"/>
+<text x="52" y="359" text-anchor="start" font-size="11" font-weight="700" fill="#8c4fff">fetch</text>
+<text x="52" y="373" text-anchor="start" font-size="10.5" font-weight="400" fill="#1f2328">/tmp/travel.html (same ID)</text>
+<text x="155.0" y="464" text-anchor="middle" font-size="11" font-weight="400" fill="#6e7781">no extra tools</text>
+<rect x="42" y="476" width="226" height="26" rx="13" fill="#fff" stroke="#2ea043" stroke-width="1.5"/>
+<text x="155.0" y="494" text-anchor="middle" font-size="11.5" font-weight="700" fill="#2ea043">2 calls, SAME session ID</text>
+<path d="M418.0,130 L418.0,175" fill="none" stroke="#444c56" stroke-width="1.8" marker-end="url(#a)"/>
+<rect x="293" y="175" width="250" height="345" rx="10" fill="#eaf6ee" stroke="#57606a" stroke-width="1.5"/>
+<text x="418.0" y="200" text-anchor="middle" font-size="14" font-weight="700" fill="#1f2328">Session 2</text>
+<text x="418.0" y="219" text-anchor="middle" font-size="11.5" font-weight="400" fill="#6e7781" font-family="Menlo, Consolas, monospace">memory_session_id</text>
+<text x="418.0" y="238" text-anchor="middle" font-size="12" font-weight="700" fill="#b25e00">Part 4</text>
+<text x="418.0" y="256" text-anchor="middle" font-size="11" font-weight="400" fill="#6e7781">its own microVM, its own /tmp</text>
+<rect x="305" y="282" width="226" height="50" rx="6" fill="#fff" stroke="#8c959f" stroke-width="1"/>
+<text x="315" y="301" text-anchor="start" font-size="11" font-weight="700" fill="#8c4fff">turn 1</text>
+<text x="315" y="315" text-anchor="start" font-size="10.5" font-weight="400" fill="#1f2328">My name is John Doe, I love deep</text>
+<text x="315" y="328" text-anchor="start" font-size="10.5" font-weight="400" fill="#1f2328">house</text>
+<rect x="305" y="340" width="226" height="50" rx="6" fill="#fff" stroke="#8c959f" stroke-width="1"/>
+<text x="315" y="359" text-anchor="start" font-size="11" font-weight="700" fill="#8c4fff">turn 2</text>
+<text x="315" y="373" text-anchor="start" font-size="10.5" font-weight="400" fill="#1f2328">What's my name? (same ID)</text>
+<text x="418.0" y="464" text-anchor="middle" font-size="11" font-weight="400" fill="#6e7781">memory attached to the harness first</text>
+<rect x="305" y="476" width="226" height="26" rx="13" fill="#fff" stroke="#2ea043" stroke-width="1.5"/>
+<text x="418.0" y="494" text-anchor="middle" font-size="11.5" font-weight="700" fill="#2ea043">2 calls, SAME session ID</text>
+<path d="M681.0,130 L681.0,175" fill="none" stroke="#444c56" stroke-width="1.8" marker-end="url(#a)"/>
+<rect x="556" y="175" width="250" height="345" rx="10" fill="#fff8ee" stroke="#57606a" stroke-width="1.5"/>
+<text x="681.0" y="200" text-anchor="middle" font-size="14" font-weight="700" fill="#1f2328">Session 3</text>
+<text x="681.0" y="219" text-anchor="middle" font-size="11.5" font-weight="400" fill="#6e7781" font-family="Menlo, Consolas, monospace">browser_session</text>
+<text x="681.0" y="238" text-anchor="middle" font-size="12" font-weight="700" fill="#b25e00">Part 5</text>
+<text x="681.0" y="256" text-anchor="middle" font-size="11" font-weight="400" fill="#6e7781">its own microVM, its own /tmp</text>
+<rect x="568" y="282" width="226" height="50" rx="6" fill="#fff" stroke="#8c959f" stroke-width="1"/>
+<text x="578" y="301" text-anchor="start" font-size="11" font-weight="700" fill="#8c4fff">invoke</text>
+<text x="578" y="315" text-anchor="start" font-size="10.5" font-weight="400" fill="#1f2328">browse a weather site, writes</text>
+<text x="578" y="328" text-anchor="start" font-size="10.5" font-weight="400" fill="#1f2328">/tmp/weather.html</text>
+<rect x="568" y="340" width="226" height="50" rx="6" fill="#fff" stroke="#8c959f" stroke-width="1"/>
+<text x="578" y="359" text-anchor="start" font-size="11" font-weight="700" fill="#8c4fff">fetch</text>
+<text x="578" y="373" text-anchor="start" font-size="10.5" font-weight="400" fill="#1f2328">/tmp/weather.html (same ID)</text>
+<text x="681.0" y="464" text-anchor="middle" font-size="11" font-weight="400" fill="#6e7781">tool: agentcore_browser</text>
+<rect x="568" y="476" width="226" height="26" rx="13" fill="#fff" stroke="#2ea043" stroke-width="1.5"/>
+<text x="681.0" y="494" text-anchor="middle" font-size="11.5" font-weight="700" fill="#2ea043">2 calls, SAME session ID</text>
+<path d="M944.0,130 L944.0,175" fill="none" stroke="#444c56" stroke-width="1.8" marker-end="url(#a)"/>
+<rect x="819" y="175" width="250" height="345" rx="10" fill="#f3ecff" stroke="#57606a" stroke-width="1.5"/>
+<text x="944.0" y="200" text-anchor="middle" font-size="14" font-weight="700" fill="#1f2328">Session 4</text>
+<text x="944.0" y="219" text-anchor="middle" font-size="11.5" font-weight="400" fill="#6e7781" font-family="Menlo, Consolas, monospace">research_session</text>
+<text x="944.0" y="238" text-anchor="middle" font-size="12" font-weight="700" fill="#b25e00">Part 6</text>
+<text x="944.0" y="256" text-anchor="middle" font-size="11" font-weight="400" fill="#6e7781">its own microVM, its own /tmp</text>
+<rect x="831" y="282" width="226" height="50" rx="6" fill="#fff" stroke="#8c959f" stroke-width="1"/>
+<text x="841" y="301" text-anchor="start" font-size="11" font-weight="700" fill="#8c4fff">invoke 1</text>
+<text x="841" y="315" text-anchor="start" font-size="10.5" font-weight="400" fill="#1f2328">Exa search, writes</text>
+<text x="841" y="328" text-anchor="start" font-size="10.5" font-weight="400" fill="#1f2328">tourism_data.json</text>
+<rect x="831" y="340" width="226" height="50" rx="6" fill="#fff" stroke="#8c959f" stroke-width="1"/>
+<text x="841" y="359" text-anchor="start" font-size="11" font-weight="700" fill="#8c4fff">invoke 2</text>
+<text x="841" y="373" text-anchor="start" font-size="10.5" font-weight="400" fill="#1f2328">code interpreter reads that JSON,</text>
+<text x="841" y="386" text-anchor="start" font-size="10.5" font-weight="400" fill="#1f2328">makes chart</text>
+<rect x="831" y="398" width="226" height="50" rx="6" fill="#fff" stroke="#8c959f" stroke-width="1"/>
+<text x="841" y="417" text-anchor="start" font-size="11" font-weight="700" fill="#8c4fff">fetch</text>
+<text x="841" y="431" text-anchor="start" font-size="10.5" font-weight="400" fill="#1f2328">chart.png and report (same ID)</text>
+<text x="944.0" y="464" text-anchor="middle" font-size="11" font-weight="400" fill="#6e7781">tools: remote_mcp, then code_interpreter</text>
+<rect x="831" y="476" width="226" height="26" rx="13" fill="#fff" stroke="#2ea043" stroke-width="1.5"/>
+<text x="944.0" y="494" text-anchor="middle" font-size="11.5" font-weight="700" fill="#2ea043">3 calls, SAME session ID</text>
+<rect x="30" y="542" width="1040" height="86" rx="10" fill="#fff" stroke="#d0d7de" stroke-width="1.5" stroke-dasharray="5 4"/>
+<text x="550" y="566" text-anchor="middle" font-size="13" font-weight="700" fill="#1f2328">What the session IDs mean</text>
+<text x="550" y="588" text-anchor="middle" font-size="12" font-weight="400" fill="#1f2328">Same ID = same microVM: Part 6's second call can read the JSON file the first call wrote, and memory turn 2 follows turn 1.</text>
+<text x="550" y="608" text-anchor="middle" font-size="12" font-weight="400" fill="#1f2328">Different ID = different microVM: the chart session cannot see /tmp/weather.html from session 3.</text>
+<rect x="30" y="646" width="1040" height="72" rx="10" fill="#f6f8fa" stroke="#8c4fff" stroke-width="1.5"/>
+<text x="550" y="670" text-anchor="middle" font-size="13" font-weight="700" fill="#1f2328">Chat UI (travel_chat/server.py): not one of the script's four sessions</text>
+<text x="550" y="691" text-anchor="middle" font-size="12" font-weight="400" fill="#1f2328">The page asks the server for one new session ID when it loads, and every message you type uses it, so the whole chat is one session</text>
+<text x="550" y="707" text-anchor="middle" font-size="12" font-weight="400" fill="#1f2328">on whichever harness HARNESS_ARN points to. Reload the page and you get a new session (a new microVM that has not seen your chat).</text>
+</svg>
