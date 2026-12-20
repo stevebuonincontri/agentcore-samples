@@ -73,6 +73,9 @@ sys.path.insert(0, str(Path(__file__).parent.parent.parent))
 
 from utils.client import get_agentcore_client, get_agentcore_control_client
 from utils.harness import poll_harness_status
+
+# VPC-mode harnesses with an S3 mount were observed taking ~16 minutes to reach READY.
+VPC_CREATE_TIMEOUT = 1800
 from utils.iam import ROLE_NAME, create_harness_role, delete_harness_role
 
 # ── Constants ───────────────────────────────────────────────────────────────
@@ -379,7 +382,7 @@ def main(args=None):
         harness_arn = resp["harness"]["arn"]
         print(f"  Harness ID:  {harness_id}")
         print(f"  Harness ARN: {harness_arn}")
-        poll_harness_status(control, harness_id)
+        poll_harness_status(control, harness_id, timeout=VPC_CREATE_TIMEOUT)
 
         # ── Step 2: Seed raw sources (separate session) ───────────────
         if args.op in ("all", "ingest"):

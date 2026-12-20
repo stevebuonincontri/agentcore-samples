@@ -65,7 +65,7 @@ python s3_filesystem.py \
     --security-group-ids <real security group id>
 ```
 
-Creating the VPC-mode harness takes about 2-3 minutes before it is `READY`. Session A writes a file under `/mnt/data`,
+Creating the VPC-mode harness with the S3 mount can take **15-20 minutes** (about 16 in testing) before it is `READY`; the script waits up to 30 minutes, so don't interrupt it. Session A writes a file under `/mnt/data`,
 session B (a new microVM) reads it back. Optionally run the wiki use case with the same three flags:
 `python s3_llm_wiki.py ...` (see [Running the Python Scripts](#running-the-python-scripts)).
 
@@ -160,7 +160,7 @@ the access point).
   cleanup; the shared `HarnessExecutionRole` this script creates itself is.
 
 Creating the harness in VPC mode takes noticeably longer than the default network
-mode — expect **roughly 2–3 minutes** of `CREATING` before it reports `READY`, so
+mode — expect **15-20 minutes** of `CREATING` (about 16 in testing) before it reports `READY`, so
 the wait doesn't read as a hang.
 
 ## Sample Prompts
@@ -296,6 +296,25 @@ across the microVM boundary:
 
 Re-run with `--op query` later and the wiki is still there in S3 — the agent
 picks up exactly where it left off.
+
+### How it works, step by step
+
+![Sequence diagram: s3_llm_wiki.py runs four sessions (seed, ingest, query, lint). Each one gets a brand-new harness microVM that reads and writes the same /mnt/wiki S3 mount and calls Amazon Bedrock; the microVM is discarded after each session but the wiki stays in S3](images/wiki-sequence.svg)
+
+**How this relates to the read/write example.** [`s3_filesystem.py`](s3_filesystem.py) proves the mechanism with two
+sessions: Session A writes one file under `/mnt/data`, and Session B (a new microVM) reads it back. The wiki is that same
+mechanism repeated four times with a real task. Every session is a new microVM with an empty local disk, so the only
+memory the agent has between sessions is what the earlier sessions wrote to `/mnt/wiki`:
+
+| Session | Reads from the mount | Writes to the mount |
+|---|---|---|
+| 1. Seed | nothing | `sources/*.md`, `AGENTS.md`, `index.md`, `log.md` |
+| 2. Ingest | `AGENTS.md`, `index.md`, `sources/*` | `pages/*.md`, updated `index.md`, appended `log.md` |
+| 3. Query | `index.md`, the relevant `pages/*` | a new page holding the answer, appended `log.md` |
+| 4. Lint | `pages/*`, `index.md` | nothing (it reports issues) |
+
+The model call goes to Amazon Bedrock in every session; only the files on the mount carry knowledge forward. That is why
+a later `--op query` can answer from pages that an earlier run created.
 
 ## Clean Up
 
