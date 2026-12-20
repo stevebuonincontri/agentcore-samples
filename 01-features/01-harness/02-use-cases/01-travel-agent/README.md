@@ -271,7 +271,7 @@ First [set up your environment](#set-up-your-environment-python-venv-profile-reg
 region set), and stay in this folder. Install the requirements only if the venv was just created:
 
 ```bash
-pip install -r ../../requirements.txt
+python -m pip install -r ../../requirements.txt
 ```
 
 ```bash
@@ -299,7 +299,7 @@ What to expect: the script prints `=== Part N ... ===` headings and the session 
 2. **Install the extra packages and set the ARN** (same terminal, venv active, region set as above):
 
    ```bash
-   pip install fastapi uvicorn sse-starlette
+   python -m pip install fastapi uvicorn sse-starlette
    export HARNESS_ARN="arn:aws:bedrock-agentcore:<region>:<account>:harness/<harness-id>"
    ```
 
