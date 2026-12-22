@@ -1,0 +1,84 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 640" width="1100" height="640" font-family="-apple-system, Helvetica, Arial, sans-serif">
+<defs>
+<marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#444c56"/></marker>
+</defs>
+<rect x="1" y="1" width="1098" height="638" rx="12" fill="#fff" stroke="#d0d7de"/>
+<text x="550" y="28" text-anchor="middle" font-size="17" font-weight="700" fill="#1f2328">Visual QA demo: your computer sends commands, the agent tests the app inside one microVM</text>
+
+<!-- your computer -->
+<rect x="20" y="50" width="250" height="560" rx="12" fill="#f6f8fa" stroke="#57606a" stroke-width="2"/>
+<text x="38" y="75" font-size="15" font-weight="700" fill="#1f2328">Your computer</text>
+<rect x="35" y="90" width="220" height="290" rx="10" fill="#fff" stroke="#57606a" stroke-width="1.5"/>
+<text x="145" y="112" text-anchor="middle" font-size="12.5" font-weight="700" fill="#1f2328">webapp_visual_testing.py</text>
+<g font-family="Menlo, Consolas, monospace" font-size="11" fill="#1f2328">
+<text x="50" y="150">1  create + update harness</text>
+<text x="50" y="190">2  prepare VM, make app</text>
+<text x="50" y="230">3  agent writes tests</text>
+<text x="50" y="270">4  pull screenshots</text>
+</g>
+<text x="145" y="330" text-anchor="middle" font-size="11" fill="#57606a">one harness, one session ID</text>
+<text x="145" y="346" text-anchor="middle" font-size="11" fill="#57606a">shared by parts 2, 3 and 4</text>
+<rect x="35" y="430" width="220" height="150" rx="10" fill="#eaf7ec" stroke="#2ea043" stroke-width="1.5"/>
+<text x="145" y="454" text-anchor="middle" font-size="12.5" font-weight="700" fill="#1f2328">Saved on your computer</text>
+<g font-family="Menlo, Consolas, monospace" font-size="11" fill="#1f2328" text-anchor="middle">
+<text x="145" y="482">/tmp/screenshot_1.png</text>
+<text x="145" y="500">/tmp/screenshot_2.png</text>
+<text x="145" y="518">/tmp/screenshot_3.png</text>
+</g>
+<text x="145" y="550" text-anchor="middle" font-size="11" fill="#57606a">open /tmp/screenshot_1.png</text>
+
+<!-- AWS -->
+<rect x="360" y="50" width="720" height="560" rx="12" fill="#f6f8fa" stroke="#57606a" stroke-width="2"/>
+<text x="378" y="75" font-size="15" font-weight="700" fill="#1f2328">AWS</text>
+<rect x="385" y="90" width="190" height="100" rx="10" fill="#fff" stroke="#57606a" stroke-width="1.5"/>
+<text x="480" y="112" text-anchor="middle" font-size="12.5" font-weight="700" fill="#1f2328">AgentCore control plane</text>
+<g font-family="Menlo, Consolas, monospace" font-size="11" fill="#1f2328" text-anchor="middle">
+<text x="480" y="140">create_harness</text>
+<text x="480" y="158">update_harness</text>
+</g>
+<text x="480" y="178" text-anchor="middle" font-size="10.5" fill="#57606a">attaches node:20-slim</text>
+<rect x="640" y="90" width="200" height="100" rx="10" fill="#fff" stroke="#57606a" stroke-width="1.5"/>
+<text x="740" y="124" text-anchor="middle" font-size="12.5" font-weight="700" fill="#1f2328">Amazon Bedrock</text>
+<text x="740" y="144" text-anchor="middle" font-size="11" fill="#57606a">Claude Haiku 4.5</text>
+<text x="740" y="164" text-anchor="middle" font-size="10.5" fill="#57606a">model for the agent</text>
+
+<rect x="385" y="230" width="670" height="360" rx="14" fill="#f3eefe" stroke="#8c4fff" stroke-width="2.5"/>
+<text x="405" y="256" font-size="15" font-weight="700" fill="#5b2fb5">One session = one microVM</text>
+<text x="405" y="274" font-size="11.5" fill="#57606a">node:20-slim container</text>
+<rect x="405" y="290" width="320" height="125" rx="10" fill="#fff" stroke="#8c4fff" stroke-width="2"/>
+<text x="421" y="314" font-size="13" font-weight="700" fill="#1f2328">Agent (Strands loop)</text>
+<text x="421" y="336" font-size="11.5" fill="#1f2328">Part 2: writes the TodoMVC app</text>
+<text x="421" y="356" font-size="11.5" fill="#1f2328">Part 3: writes and runs the test</text>
+<text x="421" y="382" font-size="10.5" fill="#57606a">started by invoke_harness; calls the model</text>
+<rect x="745" y="290" width="145" height="58" rx="8" fill="#fff" stroke="#57606a"/>
+<text x="817" y="314" text-anchor="middle" font-size="12" font-weight="700" fill="#1f2328">npx serve</text>
+<text x="817" y="332" text-anchor="middle" font-size="11" fill="#57606a">localhost:3000</text>
+<rect x="905" y="290" width="135" height="58" rx="8" fill="#fff" stroke="#57606a"/>
+<text x="972" y="314" text-anchor="middle" font-size="12" font-weight="700" fill="#1f2328">Chromium</text>
+<text x="972" y="332" text-anchor="middle" font-size="11" fill="#57606a">headless, no-sandbox</text>
+<rect x="745" y="360" width="295" height="55" rx="8" fill="#fff8e6" stroke="#d29922"/>
+<text x="892" y="383" text-anchor="middle" font-size="12" font-weight="700" fill="#1f2328">Puppeteer: /tmp/test.mjs</text>
+<text x="892" y="401" text-anchor="middle" font-size="11" fill="#57606a">opens the app, adds todos, takes screenshots</text>
+<rect x="405" y="440" width="635" height="130" rx="10" fill="#eaf7ec" stroke="#2ea043" stroke-width="2"/>
+<text x="421" y="464" font-size="13" font-weight="700" fill="#1f2328">Files in /tmp on the microVM</text>
+<g font-family="Menlo, Consolas, monospace" font-size="11" fill="#1f2328">
+<text x="421" y="488">/tmp/todomvc/index.html</text>
+<text x="421" y="506">/tmp/test.mjs</text>
+<text x="421" y="524">/tmp/screenshot_1.png  _2.png  _3.png</text>
+</g>
+<text x="421" y="550" font-size="11" fill="#57606a">A new session ID would be a new, empty VM: this is why parts 2, 3 and 4 share one.</text>
+
+<!-- arrows -->
+<path d="M255 150 L385 150" stroke="#444c56" stroke-width="2" fill="none" marker-end="url(#a)"/>
+<text x="320" y="140" text-anchor="middle" font-size="13" font-weight="700" fill="#444c56">1</text>
+<path d="M255 300 L385 300" stroke="#444c56" stroke-width="2" fill="none" marker-end="url(#a)"/>
+<text x="320" y="290" text-anchor="middle" font-size="13" font-weight="700" fill="#444c56">2 and 3</text>
+<path d="M405 505 L255 505" stroke="#2ea043" stroke-width="2" fill="none" stroke-dasharray="5 4" marker-end="url(#a)"/>
+<text x="330" y="495" text-anchor="middle" font-size="13" font-weight="700" fill="#2ea043">4</text>
+<text x="330" y="524" text-anchor="middle" font-size="10.5" fill="#57606a">base64</text>
+<path d="M700 290 L700 190" stroke="#444c56" stroke-width="2" fill="none" marker-end="url(#a)"/>
+<text x="712" y="215" font-size="10.5" fill="#57606a">calls model</text>
+<path d="M480 190 L480 230" stroke="#444c56" stroke-width="2" fill="none" marker-end="url(#a)"/>
+<text x="490" y="214" font-size="10.5" fill="#57606a">sets the image</text>
+<text x="550" y="628" text-anchor="middle" font-size="10.5" fill="#57606a">Numbers match the four Parts of the script. Part 1 uses no session; Parts 2, 3 and 4 all use the same session.</text>
+</svg>

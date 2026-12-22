@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 600" width="1100" height="600" font-family="-apple-system, Helvetica, Arial, sans-serif">
+<rect x="1" y="1" width="1098" height="598" rx="12" fill="#fff" stroke="#d0d7de"/>
+<text x="550" y="28" text-anchor="middle" font-size="17" font-weight="700" fill="#1f2328">Who does each step: your script (ExecuteCommand) or the agent (invoke_harness)</text>
+<text x="330" y="66" text-anchor="middle" font-size="14" font-weight="700" fill="#0b5cad">Your script runs a command</text>
+<text x="330" y="83" text-anchor="middle" font-size="11" fill="#57606a">ExecuteCommand: exact shell command, no model involved</text>
+<text x="770" y="66" text-anchor="middle" font-size="14" font-weight="700" fill="#5b2fb5">The agent decides and acts</text>
+<text x="770" y="83" text-anchor="middle" font-size="11" fill="#57606a">invoke_harness: you give a goal, the model does the work</text>
+
+<g font-size="13" font-weight="700" fill="#1f2328">
+<text x="30" y="141">Part 1</text><text x="30" y="205">Part 2</text><text x="30" y="515">Part 3</text><text x="30" y="571">Part 4</text>
+</g>
+<!-- part 1 -->
+<rect x="130" y="105" width="800" height="50" rx="8" fill="#f6f8fa" stroke="#57606a"/>
+<text x="530" y="127" text-anchor="middle" font-size="12" font-weight="700" fill="#1f2328">Control plane: create_harness, wait READY, update_harness (attach node:20-slim), wait READY</text>
+<text x="530" y="144" text-anchor="middle" font-size="11" fill="#57606a">no session yet</text>
+
+<!-- part 2 rows -->
+<g font-size="12" fill="#1f2328">
+<rect x="130" y="180" width="400" height="54" rx="8" fill="#e8f1fc" stroke="#2f81f7"/>
+<text x="150" y="203" font-weight="700">1. Install Chromium</text><text x="150" y="221" font-size="11" fill="#57606a">apt-get install git curl chromium</text>
+<rect x="570" y="250" width="360" height="54" rx="8" fill="#f3eefe" stroke="#8c4fff"/>
+<text x="590" y="273" font-weight="700">2. Write the app</text><text x="590" y="291" font-size="11" fill="#57606a">agent creates /tmp/todomvc/index.html</text>
+<rect x="130" y="320" width="400" height="54" rx="8" fill="#e8f1fc" stroke="#2f81f7"/>
+<text x="150" y="343" font-weight="700">3. Check it and serve it</text><text x="150" y="361" font-size="11" fill="#57606a">ls index.html, npx serve -l 3000, curl returns 200</text>
+<rect x="130" y="390" width="400" height="54" rx="8" fill="#e8f1fc" stroke="#2f81f7"/>
+<text x="150" y="413" font-weight="700">4. Install Puppeteer</text><text x="150" y="431" font-size="11" fill="#57606a">npm install puppeteer-core (about 1 minute)</text>
+<rect x="570" y="460" width="360" height="90" rx="8" fill="#f3eefe" stroke="#8c4fff"/>
+<text x="590" y="483" font-weight="700">5. Write and run the test</text>
+<text x="590" y="501" font-size="11" fill="#57606a">agent writes /tmp/test.mjs, runs it with node,</text>
+<text x="590" y="517" font-size="11" fill="#57606a">adds 3 todos, completes one, saves 3 screenshots</text>
+<text x="590" y="536" font-size="11" fill="#57606a">(this is Part 3)</text>
+<rect x="130" y="565" width="400" height="28" rx="8" fill="#e8f1fc" stroke="#2f81f7"/>
+<text x="150" y="584" font-weight="700">6. base64 each PNG, save to your /tmp</text>
+</g>
+<!-- order connectors -->
+<g stroke="#8b949e" stroke-width="1.5" fill="none" stroke-dasharray="4 3">
+<path d="M330 155 L330 180"/><path d="M530 207 L550 207 L550 277 L570 277"/><path d="M570 290 L550 290 L550 347 L530 347"/>
+<path d="M330 374 L330 390"/><path d="M330 444 L330 470 L570 470"/><path d="M750 550 L750 557 L540 557 L540 579 L530 579"/>
+</g>
+
+<!-- session bar -->
+<rect x="965" y="175" width="18" height="418" rx="6" fill="#f3eefe" stroke="#8c4fff"/>
+<text transform="translate(1008,384) rotate(-90)" text-anchor="middle" font-size="12" font-weight="700" fill="#5b2fb5">one session ID, so one microVM and one /tmp</text>
+<text x="1036" y="384" font-size="1" fill="#fff"> </text>
+</svg>
