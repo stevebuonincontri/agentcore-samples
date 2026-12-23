@@ -32,6 +32,20 @@ steps are done by the agent (`invoke_harness`). This is the part that is easy to
 - **Your script** does the setup the agent should not have to guess: installing Chromium, starting the server,
   installing Puppeteer and downloading the PNGs.
 
+### What do `npx serve`, Chromium and Puppeteer each do?
+
+All three run in the same microVM, which is why Puppeteer can reach the app at `localhost:3000`.
+
+| Tool | Role | Set up in |
+|---|---|---|
+| `npx serve -l 3000` | Hosts the TodoMVC files on `localhost:3000`. **This is what starts the web app.** | Step 4 (run with `npx`) |
+| Chromium | A headless browser. It loads the page, renders it, performs the clicks and typing, and produces the PNG. It does **not** host the app. | Step 2 (`apt-get`) |
+| `puppeteer-core` | A Node library that drives Chromium and asks it for each screenshot (`page.screenshot`). It ships no browser, which is why Chromium is installed separately. | Step 5 (`npm install`) |
+
+**Who takes the screenshot?** Puppeteer asks and Chromium renders and captures. The agent only writes and runs
+`/tmp/test.mjs`, the Puppeteer script. Your computer takes no screenshots: in Part 4 it only downloads the PNGs from the
+VM (`base64`, decode, save).
+
 ## How many harnesses and sessions does the demo use?
 
 **One harness and one session.**
