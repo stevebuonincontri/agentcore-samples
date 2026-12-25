@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 590" width="1100" height="590" font-family="-apple-system, Helvetica, Arial, sans-serif">
+<rect x="1" y="1" width="1098" height="588" rx="12" fill="#fff" stroke="#d0d7de"/>
+<text x="550" y="28" text-anchor="middle" font-size="17" font-weight="700" fill="#1f2328">Who does each step: your script or the agent (invoke_harness)</text>
+<text x="330" y="66" text-anchor="middle" font-size="14" font-weight="700" fill="#0b5cad">Your script runs a call</text>
+<text x="330" y="83" text-anchor="middle" font-size="11" fill="#57606a">IAM, control plane or ExecuteCommand: no model involved</text>
+<text x="750" y="66" text-anchor="middle" font-size="14" font-weight="700" fill="#5b2fb5">The agent decides and acts</text>
+<text x="750" y="83" text-anchor="middle" font-size="11" fill="#57606a">invoke_harness: you give a goal, the model does the work</text>
+
+<g font-size="13" font-weight="700" fill="#1f2328">
+<text x="30" y="131">Step 0</text><text x="30" y="211">Step 1</text><text x="30" y="288">Step 2</text><text x="30" y="366">Step 3</text><text x="30" y="443">Step 4</text><text x="30" y="519">Cleanup</text>
+</g>
+<g font-size="12" fill="#1f2328">
+<rect x="130" y="100" width="400" height="54" rx="8" fill="#e8f1fc" stroke="#2f81f7"/>
+<text x="150" y="123" font-weight="700">Create the IAM role</text><text x="150" y="141" font-size="11" fill="#57606a">create_harness_role(), wait 10 s (skipped with --role-arn)</text>
+<rect x="130" y="170" width="400" height="70" rx="8" fill="#e8f1fc" stroke="#2f81f7"/>
+<text x="150" y="193" font-weight="700">Create the agent</text><text x="150" y="211" font-size="11" fill="#57606a">create_harness with awsSkills + system prompt</text><text x="150" y="227" font-size="11" fill="#57606a">poll until READY, then make one session ID</text>
+<rect x="570" y="256" width="360" height="54" rx="8" fill="#f3eefe" stroke="#8c4fff"/>
+<text x="590" y="279" font-weight="700">Design the solution</text><text x="590" y="297" font-size="11" fill="#57606a">turn 1: API Gateway + Lambda + DynamoDB design</text>
+<rect x="570" y="326" width="360" height="70" rx="8" fill="#f3eefe" stroke="#8c4fff"/>
+<text x="590" y="349" font-weight="700">Scaffold the project</text><text x="590" y="367" font-size="11" fill="#57606a">turn 2, same session: writes a TypeScript CDK app</text><text x="590" y="383" font-size="11" fill="#57606a">to /tmp/url-shortener on the microVM</text>
+<rect x="130" y="412" width="400" height="54" rx="8" fill="#e8f1fc" stroke="#2f81f7"/>
+<text x="150" y="435" font-weight="700">Inspect the files</text><text x="150" y="453" font-size="11" fill="#57606a">ExecuteCommand: find /tmp/url-shortener -type f</text>
+<rect x="130" y="482" width="400" height="66" rx="8" fill="#e8f1fc" stroke="#2f81f7"/>
+<text x="150" y="505" font-weight="700">Clean up</text><text x="150" y="523" font-size="11" fill="#57606a">delete_harness, and delete the role if this run made it</text><text x="150" y="539" font-size="11" fill="#57606a">(--skip-cleanup keeps both)</text>
+</g>
+<!-- order connectors -->
+<g stroke="#8b949e" stroke-width="1.5" fill="none" stroke-dasharray="4 3">
+<path d="M330 154 L330 170"/><path d="M530 205 L550 205 L550 283 L570 283"/><path d="M750 310 L750 326"/>
+<path d="M570 361 L550 361 L550 439 L530 439"/><path d="M330 466 L330 482"/>
+</g>
+
+<!-- session bar -->
+<rect x="965" y="256" width="18" height="210" rx="6" fill="#f3eefe" stroke="#8c4fff"/>
+<text transform="translate(1008,361) rotate(-90)" text-anchor="middle" font-size="12" font-weight="700" fill="#5b2fb5">one session ID = one microVM</text>
+</svg>

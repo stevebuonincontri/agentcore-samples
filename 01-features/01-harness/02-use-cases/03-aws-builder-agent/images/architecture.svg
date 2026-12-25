@@ -1,0 +1,90 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 620" width="1100" height="620" font-family="-apple-system, Helvetica, Arial, sans-serif">
+<defs>
+<marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#444c56"/></marker>
+</defs>
+<rect x="1" y="1" width="1098" height="618" rx="12" fill="#fff" stroke="#d0d7de"/>
+<text x="550" y="28" text-anchor="middle" font-size="17" font-weight="700" fill="#1f2328">AWS builder agent: your script creates a harness, the agent designs and scaffolds inside one microVM</text>
+
+<!-- your computer -->
+<rect x="20" y="50" width="250" height="530" rx="12" fill="#f6f8fa" stroke="#57606a" stroke-width="2"/>
+<text x="38" y="75" font-size="15" font-weight="700" fill="#1f2328">Your computer</text>
+<rect x="35" y="90" width="220" height="270" rx="10" fill="#fff" stroke="#57606a" stroke-width="1.5"/>
+<text x="145" y="112" text-anchor="middle" font-size="12.5" font-weight="700" fill="#1f2328">aws_builder_agent.py</text>
+<g font-family="Menlo, Consolas, monospace" font-size="11" fill="#1f2328">
+<text x="50" y="148">0  create IAM role</text>
+<text x="50" y="184">1  create the harness</text>
+<text x="50" y="220">2  ask: design it</text>
+<text x="50" y="256">3  ask: scaffold it</text>
+<text x="50" y="292">4  list the files</text>
+</g>
+<text x="145" y="330" text-anchor="middle" font-size="11" fill="#57606a">one harness, one session ID</text>
+<text x="145" y="346" text-anchor="middle" font-size="11" fill="#57606a">shared by steps 2, 3 and 4</text>
+<rect x="35" y="400" width="220" height="150" rx="10" fill="#eaf7ec" stroke="#2ea043" stroke-width="1.5"/>
+<text x="145" y="424" text-anchor="middle" font-size="12.5" font-weight="700" fill="#1f2328">Printed in your terminal</text>
+<g font-family="Menlo, Consolas, monospace" font-size="11" fill="#1f2328">
+<text x="50" y="452">design text (streamed)</text>
+<text x="50" y="470">[Tool: ...] lines</text>
+<text x="50" y="488">scaffold text (streamed)</text>
+<text x="50" y="506">list of project files</text>
+</g>
+<text x="145" y="534" text-anchor="middle" font-size="10.5" fill="#57606a">no files are saved locally</text>
+
+<!-- AWS -->
+<rect x="360" y="50" width="720" height="530" rx="12" fill="#f6f8fa" stroke="#57606a" stroke-width="2"/>
+<text x="378" y="75" font-size="15" font-weight="700" fill="#1f2328">AWS</text>
+<rect x="385" y="88" width="190" height="52" rx="10" fill="#fff" stroke="#57606a" stroke-width="1.5"/>
+<text x="480" y="108" text-anchor="middle" font-size="12.5" font-weight="700" fill="#1f2328">IAM execution role</text>
+<text x="480" y="127" text-anchor="middle" font-family="Menlo, Consolas, monospace" font-size="10.5" fill="#1f2328">HarnessExecutionRole</text>
+<rect x="385" y="150" width="190" height="78" rx="10" fill="#fff" stroke="#57606a" stroke-width="1.5"/>
+<text x="480" y="169" text-anchor="middle" font-size="12.5" font-weight="700" fill="#1f2328">AgentCore control plane</text>
+<g font-family="Menlo, Consolas, monospace" font-size="11" fill="#1f2328" text-anchor="middle">
+<text x="480" y="188">create_harness</text>
+<text x="480" y="203">get_harness (poll READY)</text>
+<text x="480" y="218">delete_harness</text>
+</g>
+<rect x="595" y="88" width="235" height="140" rx="10" fill="#fff8e6" stroke="#d29922" stroke-width="1.5"/>
+<text x="712" y="110" text-anchor="middle" font-size="12.5" font-weight="700" fill="#1f2328">AWS Agent Toolkit skills</text>
+<g font-family="Menlo, Consolas, monospace" font-size="11" fill="#1f2328" text-anchor="middle">
+<text x="712" y="140">core-skills/aws-serverless</text>
+<text x="712" y="158">core-skills/aws-cdk</text>
+</g>
+<text x="712" y="186" text-anchor="middle" font-size="10.5" fill="#57606a">chosen by the awsSkills paths</text>
+<text x="712" y="202" text-anchor="middle" font-size="10.5" fill="#57606a">in create_harness (--skill-paths)</text>
+<rect x="850" y="88" width="205" height="100" rx="10" fill="#fff" stroke="#57606a" stroke-width="1.5"/>
+<text x="952" y="122" text-anchor="middle" font-size="12.5" font-weight="700" fill="#1f2328">Amazon Bedrock</text>
+<text x="952" y="142" text-anchor="middle" font-size="11" fill="#57606a">Claude Haiku 4.5</text>
+<text x="952" y="162" text-anchor="middle" font-size="10.5" fill="#57606a">model for the agent</text>
+
+<rect x="385" y="260" width="670" height="300" rx="14" fill="#f3eefe" stroke="#8c4fff" stroke-width="2.5"/>
+<text x="405" y="286" font-size="15" font-weight="700" fill="#5b2fb5">One session = one microVM</text>
+<text x="405" y="304" font-size="11.5" fill="#57606a">created by the first invoke_harness call</text>
+<rect x="405" y="318" width="635" height="90" rx="10" fill="#fff" stroke="#8c4fff" stroke-width="2"/>
+<text x="421" y="340" font-size="13" font-weight="700" fill="#1f2328">Agent (the harness's managed loop)</text>
+<text x="421" y="360" font-size="11.5" fill="#1f2328">Step 2: designs a URL shortener (API Gateway + Lambda + DynamoDB)</text>
+<text x="421" y="378" font-size="11.5" fill="#1f2328">Step 3: scaffolds a TypeScript CDK project from that design</text>
+<text x="421" y="397" font-size="10.5" fill="#57606a">started by invoke_harness; calls the model; applies the loaded AWS skills</text>
+<rect x="405" y="420" width="635" height="50" rx="8" fill="#fff8e6" stroke="#d29922"/>
+<text x="421" y="441" font-size="12" font-weight="700" fill="#1f2328">Built-in tools: filesystem + shell</text>
+<text x="421" y="459" font-size="11" fill="#57606a">how the agent writes real files instead of only describing them</text>
+<rect x="405" y="482" width="635" height="66" rx="10" fill="#eaf7ec" stroke="#2ea043" stroke-width="2"/>
+<text x="421" y="503" font-size="13" font-weight="700" fill="#1f2328">Files on the microVM</text>
+<text x="421" y="522" font-family="Menlo, Consolas, monospace" font-size="11" fill="#1f2328">/tmp/url-shortener/  (CDK stack, lambda/ handlers, README.md, package.json)</text>
+<text x="421" y="539" font-size="10.5" fill="#57606a">Lives only in this session's VM. Step 4 lists it with ExecuteCommand.</text>
+
+<!-- arrows -->
+<path d="M255 114 L385 114" stroke="#444c56" stroke-width="2" fill="none" marker-end="url(#a)"/>
+<text x="320" y="104" text-anchor="middle" font-size="13" font-weight="700" fill="#444c56">0</text>
+<path d="M255 190 L385 190" stroke="#444c56" stroke-width="2" fill="none" marker-end="url(#a)"/>
+<text x="320" y="180" text-anchor="middle" font-size="13" font-weight="700" fill="#444c56">1</text>
+<path d="M255 340 L385 340" stroke="#444c56" stroke-width="2" fill="none" marker-end="url(#a)"/>
+<text x="320" y="330" text-anchor="middle" font-size="13" font-weight="700" fill="#444c56">2 and 3</text>
+<path d="M405 515 L255 515" stroke="#2ea043" stroke-width="2" fill="none" stroke-dasharray="5 4" marker-end="url(#a)"/>
+<text x="315" y="505" text-anchor="middle" font-size="13" font-weight="700" fill="#2ea043">4</text>
+<text x="315" y="531" text-anchor="middle" font-size="10.5" fill="#57606a">Execute</text>
+<text x="315" y="544" text-anchor="middle" font-size="10.5" fill="#57606a">Command</text>
+<path d="M712 228 L712 318" stroke="#444c56" stroke-width="2" fill="none" marker-end="url(#a)"/>
+<text x="724" y="246" font-size="10.5" fill="#57606a">loaded into the agent</text>
+<path d="M952 318 L952 188" stroke="#444c56" stroke-width="2" fill="none" marker-end="url(#a)"/>
+<text x="964" y="250" font-size="10.5" fill="#57606a">calls model</text>
+<text x="550" y="602" text-anchor="middle" font-size="10.5" fill="#57606a">Numbers match the steps in the script. Steps 2 and 3 are agent turns in the same session; the answer streams back to your terminal.</text>
+</svg>
