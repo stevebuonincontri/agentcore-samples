@@ -11,7 +11,7 @@ from pydantic import BaseModel
 from sse_starlette.sse import EventSourceResponse
 
 from resources import ensure_resources
-from agent import invoke_agent
+from agent import invoke_agent, run_once, get_active_prompt, set_active_prompt, SYSTEM_PROMPT
 from observability import get_recent_traces, get_transaction_search_status
 from evaluation import run_batch_evaluation
 from skills import generate_weather_report
@@ -148,6 +148,30 @@ async def optimize():
         run_optimization, _state["harness_name"]
     )
     return result
+
+
+class ApplyRequest(BaseModel):
+    prompt: str
+    test_question: str = "What is the weather in Tokyo right now?"
+
+
+@app.post("/api/optimize/apply")
+async def optimize_apply(req: ApplyRequest):
+    """Make the recommended prompt active, then ask one test question under the old and new prompt."""
+    if not _state.get("harness_arn"):
+        raise HTTPException(503, "Resources not ready")
+    old_prompt = get_active_prompt()
+    set_active_prompt(req.prompt)
+    args = (_state["harness_arn"], _state["gateway_arn"], req.test_question)
+    before = await asyncio.to_thread(run_once, *args, old_prompt)
+    after = await asyncio.to_thread(run_once, *args, req.prompt)
+    return {"applied": True, "question": req.test_question, "before": before, "after": after}
+
+
+@app.post("/api/optimize/reset")
+async def optimize_reset():
+    set_active_prompt(SYSTEM_PROMPT)
+    return {"applied": False}
 
 
 @app.get("/api/sessions")

@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { getStatus, streamChat, getTraces, runEvaluation, generateReport, runOptimization } from './api';
+import { getStatus, streamChat, getTraces, runEvaluation, generateReport, runOptimization, applyPrompt, resetPrompt } from './api';
 
 function App() {
   const [ready, setReady] = useState(false);
@@ -16,6 +16,10 @@ function App() {
   const [reportResult, setReportResult] = useState(null);
   const [optimizeLoading, setOptimizeLoading] = useState(false);
   const [optimizeResult, setOptimizeResult] = useState(null);
+  const [applyLoading, setApplyLoading] = useState(false);
+  const [applyResult, setApplyResult] = useState(null);
+  const [promptApplied, setPromptApplied] = useState(false);
+  const [testQuestion, setTestQuestion] = useState('What is the weather in Tokyo right now?');
   const [evalBatchId, setEvalBatchId] = useState(null);
   const [weatherData, setWeatherData] = useState([]);
   const messagesEndRef = useRef(null);
@@ -180,6 +184,25 @@ function App() {
       setOptimizeResult({ status: 'FAILED', error: e.message });
     }
     setOptimizeLoading(false);
+  };
+
+  const handleApply = async () => {
+    setApplyLoading(true);
+    setApplyResult(null);
+    try {
+      const result = await applyPrompt(optimizeResult.recommended_prompt, testQuestion);
+      setApplyResult(result);
+      setPromptApplied(!!result.applied);
+    } catch (e) {
+      setApplyResult({ error: e.message });
+    }
+    setApplyLoading(false);
+  };
+
+  const handleReset = async () => {
+    await resetPrompt();
+    setPromptApplied(false);
+    setApplyResult(null);
   };
 
   const handleKeyDown = (e) => {
@@ -507,6 +530,45 @@ function App() {
                         </p>
                       </div>
                     )}
+                    <div className="eval-item" style={{ marginBottom: 12 }}>
+                      <div style={{ fontSize: '0.75rem', color: 'var(--text-secondary)', marginBottom: 6 }}>
+                        APPLY AND TEST {promptApplied && <span style={{ color: 'var(--accent-green, #3fb950)' }}>— new prompt is ACTIVE for the chat</span>}
+                      </div>
+                      <input
+                        value={testQuestion}
+                        onChange={(e) => setTestQuestion(e.target.value)}
+                        disabled={applyLoading}
+                        placeholder="Test question"
+                        style={{ width: '100%', marginBottom: 8, padding: 8, borderRadius: 6, border: '1px solid var(--border, #30363d)', background: 'transparent', color: 'inherit' }}
+                      />
+                      <div style={{ display: 'flex', gap: 8 }}>
+                        <button className="btn-secondary" onClick={handleApply} disabled={applyLoading || !testQuestion.trim()}>
+                          {applyLoading ? 'Testing...' : 'Apply and test'}
+                        </button>
+                        {promptApplied && (
+                          <button className="btn-secondary" onClick={handleReset} disabled={applyLoading}>Reset to original</button>
+                        )}
+                      </div>
+                      <p style={{ fontSize: '0.7rem', color: 'var(--text-secondary)', marginTop: 8, lineHeight: '1.5' }}>
+                        Makes the recommended prompt the one used by the chat (in memory; restarting the backend restores the original), then asks the question above in fresh sessions under the old and the new prompt.
+                      </p>
+                      {applyLoading && <div className="spinner" style={{ width: 20, height: 20, marginTop: 10 }} />}
+                      {applyResult && applyResult.error && (
+                        <p style={{ color: 'var(--accent-red)', fontSize: '0.8rem', marginTop: 8 }}>{String(applyResult.error)}</p>
+                      )}
+                      {applyResult && applyResult.before && (
+                        <div style={{ marginTop: 10 }}>
+                          {[['BEFORE (old prompt)', applyResult.before], ['AFTER (recommended prompt)', applyResult.after]].map(([label, r]) => (
+                            <div key={label} style={{ marginBottom: 10 }}>
+                              <div style={{ fontSize: '0.7rem', color: 'var(--text-secondary)', marginBottom: 4 }}>
+                                {label} · tools: {r.tools.length ? r.tools.join(', ') : 'none'}
+                              </div>
+                              <p style={{ fontSize: '0.8rem', lineHeight: '1.6', whiteSpace: 'pre-wrap' }}>{r.response}</p>
+                            </div>
+                          ))}
+                        </div>
+                      )}
+                    </div>
                     <p style={{ fontSize: '0.75rem', color: 'var(--text-secondary)', marginTop: 12, textAlign: 'center' }}>
                       View full details in Bedrock AgentCore &gt; Optimizations &gt; Recommendations — <strong>{optimizeResult.recommendation_name}</strong>
                     </p>

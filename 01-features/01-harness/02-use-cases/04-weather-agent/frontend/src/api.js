@@ -67,3 +67,17 @@ export async function runOptimization() {
   });
   return res.json();
 }
+
+export async function applyPrompt(prompt, testQuestion) {
+  const res = await fetch(`${BASE}/api/optimize/apply`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ prompt, test_question: testQuestion }),
+  });
+  return res.json();
+}
+
+export async function resetPrompt() {
+  const res = await fetch(`${BASE}/api/optimize/reset`, { method: 'POST' });
+  return res.json();
+}

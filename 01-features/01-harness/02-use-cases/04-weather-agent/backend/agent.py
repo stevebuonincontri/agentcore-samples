@@ -5,6 +5,8 @@ from pathlib import Path
 from typing import Generator
 
 sys.path.insert(0, str(Path(__file__).parent.parent.parent.parent))
+import uuid
+
 from utils.client import get_agentcore_client
 
 MODEL_ID = "global.anthropic.claude-haiku-4-5-20251001-v1:0"
@@ -24,7 +26,35 @@ SYSTEM_PROMPT = (
 )
 
 
-def invoke_agent(harness_arn: str, gateway_arn: str, session_id: str, message: str) -> Generator[dict, None, None]:
+# The prompt currently sent with every message. Starts as SYSTEM_PROMPT and can be
+# swapped at runtime by the Optimization tab ("Apply and test"). Held in memory only:
+# restarting the backend restores the original.
+_active = {"prompt": SYSTEM_PROMPT}
+
+
+def get_active_prompt() -> str:
+    return _active["prompt"]
+
+
+def set_active_prompt(prompt: str) -> None:
+    _active["prompt"] = prompt
+
+
+def run_once(harness_arn: str, gateway_arn: str, message: str, prompt: str) -> dict:
+    """Ask one question in a brand-new session with a given prompt; return text + tools used."""
+    text, tools = "", []
+    for ev in invoke_agent(harness_arn, gateway_arn, str(uuid.uuid4()).upper(), message, prompt=prompt):
+        if ev["type"] == "text":
+            text += ev["content"]
+        elif ev["type"] == "tool":
+            tools.append(ev["name"])
+        elif ev["type"] == "error":
+            text += f"\n[error] {ev['content']}"
+    return {"response": text.strip(), "tools": tools}
+
+
+def invoke_agent(harness_arn: str, gateway_arn: str, session_id: str, message: str,
+                 prompt: str | None = None) -> Generator[dict, None, None]:
     """Stream agent response as SSE-friendly dicts."""
     client = get_agentcore_client()
 
@@ -36,7 +66,7 @@ def invoke_agent(harness_arn: str, gateway_arn: str, session_id: str, message: s
         }
     ]
 
-    prefixed_message = f"[INSTRUCTIONS: {SYSTEM_PROMPT}]\n\nUser question: {message}"
+    prefixed_message = f"[INSTRUCTIONS: {prompt or get_active_prompt()}]\n\nUser question: {message}"
 
     response = client.invoke_harness(
         harnessArn=harness_arn,

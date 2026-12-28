@@ -7,7 +7,7 @@ from datetime import datetime, timedelta, timezone
 import boto3
 
 from resources import REGION
-from agent import SYSTEM_PROMPT
+from agent import get_active_prompt
 
 
 def _discover_log_group_arn(harness_name: str) -> tuple[str, str] | None:
@@ -52,7 +52,7 @@ def run_optimization(harness_name: str, evaluator: str = "Builtin.GoalSuccessRat
             type="SYSTEM_PROMPT_RECOMMENDATION",
             recommendationConfig={
                 "systemPromptRecommendationConfig": {
-                    "systemPrompt": {"text": SYSTEM_PROMPT},
+                    "systemPrompt": {"text": get_active_prompt()},
                     "agentTraces": {
                         "cloudwatchLogs": {
                             "logGroupArns": [log_group_arn],
@@ -110,7 +110,7 @@ def run_optimization(harness_name: str, evaluator: str = "Builtin.GoalSuccessRat
         "recommendation_name": rec_name,
         "recommendation_id": rec_id,
         "evaluator": evaluator,
-        "current_prompt": SYSTEM_PROMPT,
+        "current_prompt": get_active_prompt(),
         "recommended_prompt": rec_result.get("recommendedSystemPrompt", ""),
         "explanation": rec_result.get("explanation", ""),
     }
