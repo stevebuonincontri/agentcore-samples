@@ -1,0 +1,97 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 680" width="1100" height="680" font-family="-apple-system, Helvetica, Arial, sans-serif">
+<defs>
+<marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#444c56"/></marker>
+</defs>
+<rect x="1" y="1" width="1098" height="678" rx="12" fill="#fff" stroke="#d0d7de"/>
+<text x="550" y="28" text-anchor="middle" font-size="17" font-weight="700" fill="#1f2328">Weather agent web app: a React UI and a FastAPI backend drive one harness, one gateway and CloudWatch</text>
+
+<!-- computer -->
+<rect x="20" y="50" width="350" height="610" rx="12" fill="#f6f8fa" stroke="#57606a" stroke-width="2"/>
+<text x="38" y="75" font-size="15" font-weight="700" fill="#1f2328">Your computer (started by ./start.sh)</text>
+<rect x="40" y="90" width="310" height="150" rx="10" fill="#fff" stroke="#57606a" stroke-width="1.5"/>
+<text x="195" y="112" text-anchor="middle" font-size="12.5" font-weight="700" fill="#1f2328">React UI (Vite), localhost:5173</text>
+<g font-size="11.5" fill="#1f2328">
+<text x="55" y="140">Chat + weather cards</text>
+<text x="55" y="160">Traces panel</text>
+<text x="55" y="180">Skills panel (Generate Report)</text>
+<text x="55" y="200">Evaluations panel (Run Eval)</text>
+<text x="55" y="220">Optimization panel (Optimize)</text>
+</g>
+<rect x="40" y="270" width="310" height="250" rx="10" fill="#fff" stroke="#57606a" stroke-width="1.5"/>
+<text x="195" y="292" text-anchor="middle" font-size="12.5" font-weight="700" fill="#1f2328">FastAPI backend, localhost:8000</text>
+<g font-family="Menlo, Consolas, monospace" font-size="11" fill="#1f2328">
+<text x="55" y="322">resources.py      create/reuse</text>
+<text x="55" y="344">agent.py          chat invoke</text>
+<text x="55" y="366">skills.py         xlsx report</text>
+<text x="55" y="388">observability.py  trace IDs</text>
+<text x="55" y="410">evaluation.py     batch eval</text>
+<text x="55" y="432">optimization.py   prompt tips</text>
+</g>
+<text x="195" y="470" text-anchor="middle" font-size="11" fill="#57606a">/api/chat streams the answer to the UI (SSE)</text>
+<text x="195" y="490" text-anchor="middle" font-size="11" fill="#57606a">one session ID per chat, kept in the browser</text>
+<rect x="40" y="545" width="310" height="95" rx="10" fill="#eaf7ec" stroke="#2ea043" stroke-width="1.5"/>
+<text x="195" y="568" text-anchor="middle" font-size="12" font-weight="700" fill="#1f2328">resource_info.json (this folder)</text>
+<text x="195" y="588" text-anchor="middle" font-size="11" fill="#1f2328">IDs of the gateway, harness, guardrail, role</text>
+<text x="195" y="606" text-anchor="middle" font-size="11" fill="#57606a">next ./start.sh reuses them if they still exist</text>
+<text x="195" y="624" text-anchor="middle" font-size="11" fill="#57606a">./cleanup.sh deletes them</text>
+<path d="M195 240 L195 270" stroke="#444c56" stroke-width="2" fill="none" marker-end="url(#a)"/>
+<path d="M195 520 L195 545" stroke="#444c56" stroke-width="2" fill="none" marker-end="url(#a)"/>
+
+<!-- AWS -->
+<rect x="420" y="50" width="660" height="610" rx="12" fill="#f6f8fa" stroke="#57606a" stroke-width="2"/>
+<text x="438" y="75" font-size="15" font-weight="700" fill="#1f2328">AWS</text>
+<rect x="445" y="90" width="200" height="100" rx="10" fill="#fff" stroke="#57606a" stroke-width="1.5"/>
+<text x="545" y="116" text-anchor="middle" font-size="12.5" font-weight="700" fill="#1f2328">AgentCore Gateway</text>
+<text x="545" y="136" text-anchor="middle" font-size="11" fill="#57606a">MCP, no auth (demo)</text>
+<text x="545" y="156" text-anchor="middle" font-size="11" fill="#57606a">routes and traces tool calls</text>
+<rect x="690" y="90" width="170" height="100" rx="10" fill="#fff" stroke="#57606a" stroke-width="1.5"/>
+<text x="775" y="116" text-anchor="middle" font-size="12.5" font-weight="700" fill="#1f2328">Exa MCP server</text>
+<text x="775" y="136" text-anchor="middle" font-size="11" fill="#57606a">mcp.exa.ai (outside AWS)</text>
+<text x="775" y="156" text-anchor="middle" font-size="11" fill="#57606a">live weather web search</text>
+<rect x="900" y="90" width="160" height="100" rx="10" fill="#fff" stroke="#57606a" stroke-width="1.5"/>
+<text x="980" y="124" text-anchor="middle" font-size="12.5" font-weight="700" fill="#1f2328">Amazon Bedrock</text>
+<text x="980" y="144" text-anchor="middle" font-size="11" fill="#57606a">Claude Haiku 4.5</text>
+<path d="M645 140 L690 140" stroke="#444c56" stroke-width="2" fill="none" marker-end="url(#a)"/>
+
+<rect x="445" y="230" width="615" height="190" rx="14" fill="#f3eefe" stroke="#8c4fff" stroke-width="2.5"/>
+<text x="465" y="256" font-size="15" font-weight="700" fill="#5b2fb5">One harness, one microVM per session</text>
+<rect x="465" y="272" width="575" height="130" rx="10" fill="#fff" stroke="#8c4fff" stroke-width="2"/>
+<text x="482" y="296" font-size="13" font-weight="700" fill="#1f2328">Agent (managed loop)</text>
+<g font-size="11.5" fill="#1f2328">
+<text x="482" y="318">Weather-only system prompt, sent as part of every chat message</text>
+<text x="482" y="338">Gateway passed as a tool on each chat invoke (type agentcore_gateway)</text>
+<text x="482" y="358">Generate Report adds the xlsx skill from Git for that one call</text>
+<text x="482" y="382" fill="#57606a">Chat and Generate Report share one session ID, so one VM and one /tmp</text>
+</g>
+<path d="M545 230 L545 190" stroke="#444c56" stroke-width="2" fill="none" marker-end="url(#a)"/>
+<text x="555" y="215" font-size="10.5" fill="#57606a">tool calls</text>
+<path d="M980 230 L980 190" stroke="#444c56" stroke-width="2" fill="none" marker-end="url(#a)"/>
+<text x="990" y="215" font-size="10.5" fill="#57606a">calls model</text>
+
+<rect x="445" y="450" width="190" height="85" rx="10" fill="#fff" stroke="#57606a" stroke-width="1.5"/>
+<text x="540" y="476" text-anchor="middle" font-size="12.5" font-weight="700" fill="#1f2328">CloudWatch</text>
+<text x="540" y="496" text-anchor="middle" font-size="11" fill="#57606a">traces and harness logs</text>
+<text x="540" y="514" text-anchor="middle" font-size="11" fill="#57606a">(Transaction Search on)</text>
+<rect x="655" y="450" width="190" height="85" rx="10" fill="#fff" stroke="#57606a" stroke-width="1.5"/>
+<text x="750" y="476" text-anchor="middle" font-size="12.5" font-weight="700" fill="#1f2328">Batch evaluation</text>
+<text x="750" y="496" text-anchor="middle" font-size="11" fill="#57606a">8 built-in evaluators</text>
+<text x="750" y="514" text-anchor="middle" font-size="11" fill="#57606a">scores the harness logs</text>
+<rect x="865" y="450" width="195" height="85" rx="10" fill="#fff" stroke="#57606a" stroke-width="1.5"/>
+<text x="962" y="476" text-anchor="middle" font-size="12.5" font-weight="700" fill="#1f2328">Optimization</text>
+<text x="962" y="496" text-anchor="middle" font-size="11" fill="#57606a">suggests a better</text>
+<text x="962" y="514" text-anchor="middle" font-size="11" fill="#57606a">system prompt from traces</text>
+<path d="M540 420 L540 450" stroke="#444c56" stroke-width="2" fill="none" marker-end="url(#a)"/>
+<text x="550" y="440" font-size="10.5" fill="#57606a">spans</text>
+<path d="M750 535 L750 560 L540 560 L540 535" stroke="#8b949e" stroke-width="1.5" fill="none" stroke-dasharray="4 3" marker-end="url(#a)"/>
+<text x="650" y="552" text-anchor="middle" font-size="10.5" fill="#57606a">both read CloudWatch</text>
+
+<rect x="445" y="585" width="615" height="55" rx="10" fill="#fff" stroke="#8b949e" stroke-width="1.5" stroke-dasharray="6 4"/>
+<text x="460" y="608" font-size="12" font-weight="700" fill="#57606a">Bedrock Guardrail (PII): created at startup, not attached</text>
+<text x="460" y="627" font-size="11" fill="#57606a">The code creates it but never passes it to the harness or an invoke call, so it does not change any answer.</text>
+
+<!-- arrows computer to AWS -->
+<path d="M350 340 L445 340" stroke="#444c56" stroke-width="2" fill="none" marker-end="url(#a)"/>
+<text x="398" y="330" text-anchor="middle" font-size="10.5" fill="#57606a">invoke</text>
+<path d="M350 490 L445 490" stroke="#444c56" stroke-width="2" fill="none" marker-end="url(#a)"/>
+<text x="398" y="480" text-anchor="middle" font-size="10.5" fill="#57606a">reads</text>
+</svg>
