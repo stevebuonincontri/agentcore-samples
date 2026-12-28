@@ -1,5 +1,5 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 520" width="1100" height="520" font-family="-apple-system, Helvetica, Arial, sans-serif">
-<rect x="1" y="1" width="1098" height="518" rx="12" fill="#fff" stroke="#d0d7de"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 600" width="1100" height="600" font-family="-apple-system, Helvetica, Arial, sans-serif">
+<rect x="1" y="1" width="1098" height="598" rx="12" fill="#fff" stroke="#d0d7de"/>
 <text x="550" y="28" text-anchor="middle" font-size="17" font-weight="700" fill="#1f2328">What each button does, and which ones use your chat session</text>
 <g font-size="12.5" font-weight="700" fill="#57606a">
 <text x="40" y="66">In the app</text><text x="250" y="66">What the backend calls</text><text x="690" y="66">Session</text><text x="880" y="66">Result</text>
@@ -36,6 +36,12 @@
 <text x="250" y="430">start_recommendation (system prompt)</text><text x="250" y="450" font-size="11" fill="#57606a">uses traces from the last 7 days</text>
 <text x="690" y="430" font-weight="700" fill="#57606a">No session</text><text x="690" y="450" font-size="11" fill="#57606a">reads harness traces</text>
 <text x="880" y="430">New prompt</text><text x="880" y="450" font-size="11" fill="#57606a">and an explanation</text>
+<!-- row 6 -->
+<rect x="30" y="480" width="1040" height="68" rx="8" fill="#f3eefe" stroke="#8c4fff"/>
+<text x="40" y="508" font-weight="700">Apply and test</text><text x="40" y="528" font-size="11" fill="#57606a">POST /api/optimize/apply</text>
+<text x="250" y="508">swaps in the new prompt, then invoke_harness twice</text><text x="250" y="528" font-size="11" fill="#57606a">same question, old prompt and new prompt</text>
+<text x="690" y="508" font-weight="700" fill="#5b2fb5">Two fresh sessions</text><text x="690" y="528" font-size="11" fill="#57606a">not your chat session</text>
+<text x="880" y="508">Before and after</text><text x="880" y="528" font-size="11" fill="#57606a">chat uses the new prompt</text>
 </g>
-<text x="550" y="498" text-anchor="middle" font-size="11" fill="#57606a">Purple rows run in the agent's microVM. Gray rows only read what CloudWatch already holds, so chat first, then click them.</text>
+<text x="550" y="576" text-anchor="middle" font-size="11" fill="#57606a">Purple rows run in the agent's microVM. Gray rows only read what CloudWatch already holds, so chat first. Optimize comes before Apply and test.</text>
 </svg>

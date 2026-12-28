@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 640" width="1100" height="640" font-family="-apple-system, Helvetica, Arial, sans-serif">
+<rect width="1100" height="640" rx="10" fill="#0d1117"/>
+<text x="24" y="38" font-size="20" font-weight="700" fill="#fff">Weather Agent</text>
+<circle cx="560" cy="34" r="5" fill="#3fb950"/>
+<text x="574" y="39" font-size="12" fill="#c9d1d9">Harness: WeatherAgent_xxxx  |  Gateway: WeatherGW-xxxx  |  Guardrail: weather-pii-xxxx</text>
+<line x1="0" y1="58" x2="1100" y2="58" stroke="#30363d"/>
+<line x1="450" y1="58" x2="450" y2="604" stroke="#30363d"/>
+<!-- chat -->
+<text x="24" y="84" font-size="11" fill="#8b949e" letter-spacing="1">CHAT</text>
+<rect x="24" y="96" width="300" height="34" rx="12" fill="#1e3a5f"/><text x="38" y="118" font-size="13" fill="#e6edf3">What is the weather in Tokyo?</text>
+<rect x="24" y="146" width="300" height="34" rx="12" fill="#1c2636"/><text x="38" y="168" font-size="13" fill="#e6edf3">I'll search for Tokyo's weather.</text>
+<rect x="24" y="192" width="300" height="28" rx="14" fill="none" stroke="#484f58"/><text x="38" y="211" font-size="12" fill="#c9d1d9">Using tool: exa-weather___web_search_exa</text>
+<rect x="24" y="232" width="400" height="150" rx="12" fill="#1c2636"/>
+<text x="38" y="256" font-size="13" font-weight="700" fill="#e6edf3">Tokyo right now</text>
+<text x="38" y="280" font-size="13" fill="#e6edf3">- Temperature: 43°F (6°C)</text>
+<text x="38" y="302" font-size="13" fill="#e6edf3">- Wind: 9 mph from the north</text>
+<text x="38" y="324" font-size="13" fill="#e6edf3">- Humidity: 55%   - UV index: 2</text>
+<text x="38" y="350" font-size="12" fill="#8b949e">(the agent runs in a microVM in AWS; this text streams in)</text>
+<rect x="16" y="548" width="326" height="40" rx="8" fill="#232d3b" stroke="#30363d"/><text x="30" y="573" font-size="13" fill="#8b949e">Ask about weather, wind, UV, sunrise...</text>
+<rect x="352" y="548" width="84" height="40" rx="8" fill="#2f6f9f"/><text x="394" y="573" text-anchor="middle" font-size="13" fill="#fff">Send</text>
+<!-- tabs -->
+<rect x="451" y="59" width="649" height="44" fill="#161b22"/>
+<g font-size="13" text-anchor="middle" fill="#c9d1d9">
+<text x="516" y="86">Weather</text><text x="632" y="86">Traces (1)</text><text x="744" y="86">Skills</text>
+<text x="868" y="86" fill="#58a6ff" font-weight="700">Optimization</text><text x="1010" y="86">Evaluations</text></g>
+<line x1="800" y1="102" x2="936" y2="102" stroke="#58a6ff" stroke-width="3"/>
+<!-- optimization panel -->
+<text x="470" y="132" font-size="12" fill="#8b949e">System Prompt Recommendation</text>
+<rect x="990" y="114" width="96" height="30" rx="6" fill="#2d333b" stroke="#444c56"/><text x="1038" y="134" text-anchor="middle" font-size="13" fill="#e6edf3">Optimize</text>
+<rect x="470" y="156" width="616" height="96" rx="8" fill="#161b22" stroke="#30363d"/>
+<text x="484" y="176" font-size="11" fill="#8b949e">RECOMMENDED SYSTEM PROMPT</text>
+<text x="484" y="198" font-size="12" fill="#c9d1d9">You are a weather assistant. Only answer weather questions. Always search real-time data,</text>
+<text x="484" y="216" font-size="12" fill="#c9d1d9">include units and the city name, and answer in a short, structured format...</text>
+<text x="484" y="238" font-size="11" fill="#8b949e">+ an EXPLANATION box under it</text>
+<rect x="470" y="264" width="616" height="270" rx="8" fill="#161b22" stroke="#a371f7" stroke-width="2"/>
+<text x="484" y="284" font-size="11" fill="#8b949e">APPLY AND TEST  <tspan fill="#3fb950">- new prompt is ACTIVE for the chat</tspan></text>
+<rect x="484" y="296" width="588" height="30" rx="6" fill="#0d1117" stroke="#30363d"/><text x="496" y="316" font-size="12" fill="#c9d1d9">What is the weather in Tokyo right now?</text>
+<rect x="484" y="338" width="120" height="30" rx="6" fill="#a371f7"/><text x="544" y="358" text-anchor="middle" font-size="13" font-weight="700" fill="#fff">Apply and test</text>
+<rect x="614" y="338" width="140" height="30" rx="6" fill="#2d333b" stroke="#444c56"/><text x="684" y="358" text-anchor="middle" font-size="13" fill="#e6edf3">Reset to original</text>
+<text x="484" y="394" font-size="11" fill="#8b949e">BEFORE (old prompt) · tools: exa-weather___web_search_exa</text>
+<text x="484" y="412" font-size="12" fill="#c9d1d9">Long formatted answer with headings, emoji and a conditions table...</text>
+<text x="484" y="442" font-size="11" fill="#8b949e">AFTER (recommended prompt) · tools: exa-weather___web_search_exa</text>
+<text x="484" y="460" font-size="12" fill="#c9d1d9">Tokyo: 43°F (6°C), clear, 9 mph north wind, 55% humidity.</text>
+<text x="484" y="496" font-size="11" fill="#8b949e">Both answers come from fresh sessions with the same question. The chat now uses the new prompt.</text>
+<text x="484" y="514" font-size="11" fill="#8b949e">Backend restart = original prompt again.</text>
+<!-- footer -->
+<line x1="0" y1="604" x2="1100" y2="604" stroke="#30363d"/>
+<text x="24" y="626" font-size="11" fill="#8b949e">AgentCore Harness Demo — Gateway + Guardrails + Skills + Observability + Evaluations + Optimization</text>
+<text x="1076" y="626" text-anchor="end" font-size="11" fill="#8b949e">us-west-2</text>
+</svg>

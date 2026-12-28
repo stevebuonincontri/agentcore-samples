@@ -1,6 +1,8 @@
 # Weather Agent — Harness + Evaluations + Gateway + Observability
 
-![Weather Agent App](images/app_example.png)
+![The Weather Agent web app: chat on the left; Weather, Traces, Skills, Optimization and Evaluations tabs on the right, with the Optimization tab showing Optimize and Apply and test](images/ui.svg)
+
+*A mock-up of the current UI (the Optimization tab is open). The older screenshot, with only three tabs, is still in [images/app_example.png](images/app_example.png).*
 
 ## Overview
 
@@ -19,7 +21,7 @@ The web app features:
 - A **Traces panel** showing live trace IDs from CloudWatch (searchable in GenAI Observability)
 - A **Skills panel** to generate weather forecast XLSX reports
 - An **Evaluations panel** that triggers batch evaluations and displays scores
-- An **Optimization panel** that generates AI-improved system prompts from your traces
+- An **Optimization panel** that generates AI-improved system prompts from your traces. **Apply and test** makes the recommended prompt active and shows the same question answered under the old and the new prompt
 
 ## Architecture at a glance
 
@@ -30,9 +32,9 @@ outside AWS is the Exa MCP server the Gateway calls:
 ![Architecture: the React UI and FastAPI backend on your computer; in AWS the AgentCore Gateway to the Exa MCP server, one harness microVM calling Amazon Bedrock, CloudWatch, batch evaluation, optimization and a guardrail that is created but not attached](images/architecture.svg)
 
 **What each button does.** Chat and Generate Report run in the agent's microVM and share one session. Traces, Run Eval
-and Optimize only read what CloudWatch already holds:
+and Optimize only read what CloudWatch already holds. Apply and test asks one question in two fresh sessions:
 
-![Flow: the five UI actions, the backend call each makes, whether it uses the chat session and what comes back](images/flow.svg)
+![Flow: the six UI actions, the backend call each makes, whether it uses the chat session and what comes back](images/flow.svg)
 
 - **The agent** is the harness's managed agent loop. It runs inside the session's microVM in AWS, not on your computer.
   Each chat message carries the weather-only instructions and gets the Gateway as a tool.
@@ -47,13 +49,19 @@ The original text diagram, with the guardrail line corrected:
 │  Frontend (React + Vite) — http://localhost:5173                 │
 │                                                                  │
 │  ┌─────────────────────┐    ┌─────────────────────────────────┐  │
-│  │     Chat Panel       │   │  Weather / Traces / Evaluations │  │
-│  │   (send queries)     │   │  (live cards, trace IDs, scores)│  │
+│  │     Chat Panel       │   │ Tabs: Weather · Traces · Skills │  │
+│  │   (send queries)     │   │  · Optimization · Evaluations   │  │
+│  │                      │   │ (cards, trace IDs, XLSX, scores,│  │
+│  │                      │   │  Optimize + Apply and test)     │  │
 │  └──────────┬───────────┘   └────────────────┬────────────────┘  │
 └─────────────┼─────────────────────────────────┼──────────────────┘
               │                                 │
-              │  POST /api/chat (SSE)           │  GET /api/traces
-              │                                 │  POST /api/evaluate
+              │  POST /api/chat (SSE)           │  GET  /api/traces
+              │  (the chat also uses the        │  POST /api/generate-report
+              │   active prompt)                │  POST /api/evaluate
+              │                                 │  POST /api/optimize
+              │                                 │  POST /api/optimize/apply
+              │                                 │  POST /api/optimize/reset
               ▼                                 ▼
 ┌──────────────────────────────────────────────────────────────────┐
 │  Backend (FastAPI) — http://localhost:8000                       │
@@ -119,7 +127,8 @@ To stop servers: `Ctrl+C`. To delete AWS resources: `./cleanup.sh`.
 | 8 | You | Click **Generate Report** | An XLSX forecast to download |
 | 9 | You | Click **Run Eval** | Scores from 8 built-in evaluators |
 | 10 | You | Click **Optimize** | A suggested system prompt and why |
-| 11 | You | `Ctrl+C` stops the servers; `./cleanup.sh` deletes the AWS resources | `Cleanup complete.` |
+| 11 | You | Click **Apply and test** under the recommendation | The same test question answered under the old and the new prompt; the chat now uses the new prompt (**Reset to original** undoes it) |
+| 12 | You | `Ctrl+C` stops the servers; `./cleanup.sh` deletes the AWS resources | `Cleanup complete.` |
 
 Traces, evaluation and optimization need [CloudWatch Transaction Search](#prerequisites) switched on, and only traces
 from chats **after** you enable it are indexed. Chat first, then use those buttons.
@@ -230,7 +239,7 @@ sample; this one has no CLI steps.
 4. **Traces** — Each invocation generates traces visible in the Traces tab and in CloudWatch > GenAI Observability > Bedrock AgentCore > Traces
 5. **Skills** — Click "Generate Report" to create an XLSX weather forecast using the xlsx skill
 6. **Evaluations** — Click "Run Eval" to trigger a batch evaluation; results show scores for Helpfulness, Correctness, Coherence, and more (also visible in Bedrock AgentCore > Evaluations > Batch evaluation)
-7. **Optimization** — Click "Optimize" to generate an AI-improved system prompt from your traces (also visible in Bedrock AgentCore > Optimizations > Recommendations)
+7. **Optimization** — Click "Optimize" to generate an AI-improved system prompt from your traces (also visible in Bedrock AgentCore > Optimizations > Recommendations), then "Apply and test" to try it
 8. **Cleanup** — `./cleanup.sh` deletes all AWS resources including batch evaluations
 
 ## Key Features
@@ -266,6 +275,8 @@ The web app scores the harness's whole CloudWatch log group (every session in it
 
 ### Optimization
 The "Optimize" button analyzes your agent's traces and generates an AI-improved system prompt optimized for goal success. It uses the `start_recommendation` API with your harness traces (last 7 days) as input. The recommended prompt and explanation are displayed in the web app.
+
+**Apply and test.** Under the recommendation, **Apply and test** makes that prompt the one the chat sends (held in the backend's memory only, so restarting the backend restores the original), then asks one test question twice in fresh sessions, once under the old prompt and once under the new one, and shows both answers with the tools each used. **Reset to original** switches back. It does not change the harness itself, and the next Optimize starts from the active prompt.
 
 Results are also visible in:
 - **Bedrock AgentCore > Optimizations > Recommendations**
